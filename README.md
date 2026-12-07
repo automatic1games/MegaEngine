@@ -1,14 +1,8 @@
-<img width="1024" height="1024" alt="FireboxLogo_1024x1024" src="https://github.com/user-attachments/assets/8565e6a1-362b-4a57-8575-f7519a5c0839" />
-
-# Early Development Notice
+<img width="1024" height="534" alt="MegaEngineLogo_02" src="https://github.com/user-attachments/assets/f0510204-93be-4c44-96df-7790c84eadb6" />
  
-This engine is in **early, active development**. APIs will change, things will break, and documentation may lag behind the code. Contributions and feedback are welcome, but expect rough edges.
+# Mega Engine
  
----
- 
-# Firebox Engine
- 
-A custom 3D game engine built from scratch in C++, featuring a standalone editor, an entity-component system, a deferred rendering pipeline with PBR, and a graphics-API agnostic rendering architecture.
+A proprietary 3D game engine built in C++, featuring a standalone editor, an entity-component system, a deferred rendering pipeline with PBR, and a graphics-API agnostic rendering architecture.
  
 ## Features
  
@@ -60,15 +54,15 @@ A custom 3D game engine built from scratch in C++, featuring a standalone editor
 - `Mathf` namespace: `Lerp`, `Slerp`, `Magnitude` and other math utilities
 - Random number generator
 - Dedicated GPU forcing on Windows (NvOptimus/AMD PowerXpress)
-## Physics System (WIP)
-- Powered by Nvidia PhysX
+## Physics System
+- Powered by Joly Physics
 - Physics scene management with adding and removing physics actors at runtime
 - BoxCollider class and BoxColliderComponent for rigid body collision
 - BoxCollider debug visualization in the editor viewport (WIP, needs polishing)
 ## Dependencies
  
 - SDL3
-- Nvidia PhysX
+- Jolt Physics
 - Dear ImGui
 - ImGuizmo
 - GLM
@@ -81,7 +75,7 @@ A custom 3D game engine built from scratch in C++, featuring a standalone editor
 ## Project Structure
  
 ```
-FireboxEngine/
+MegaEngine/
 ├── Build/
 │   ├── Linux/              # Linux build scripts
 │   └── Windows/            # Windows build scripts
@@ -115,24 +109,24 @@ FireboxEngine/
  
 1. Clone the repository:
 ```bash
-git clone https://github.com/AlexMultan/FireboxEngine.git -b <branch name>
+git clone https://github.com/BackspinGames/MegaEngine.git -b <branch name>
 ```
 2. Run `GenerateVisualStudioFiles.bat` under `Build/Windows/`
 3. Open the generated `.sln` in Visual Studio and build the solution.
-4. Run `FireboxEditor`
+4. Run `MegaEditor`
    
 **Linux**
  
 1. Clone the repository:
 ```bash
-git clone https://github.com/AlexMultan/FireboxEngine.git -b <branch name>
+git clone https://github.com/BackspinGames/MegaEngine.git -b <branch name>
 ```
 2. Open terminal in `Build/Linux/` and install toolchain dependencies
 ```bash
 ./SetupToolchain.sh --install-deps
 ```
 3. Run `GenerateProjectFiles.sh` under `Build/Linux/`
-4. Run `FireboxEditor`
+4. Run `MegaEditor`
 
 ## Supported Platforms
  
