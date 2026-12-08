@@ -9,9 +9,19 @@ namespace Mega::EngineContent {
 
 	void Init()
 	{
-		g_RootDirectory = Mega::FileSystem::GoUpDirectories(Mega::FileSystem::GetExecutableDir(), 3);
-		g_ContentRoot = Mega::FileSystem::GoUpDirectories(Mega::FileSystem::GetExecutableDir(), 3) / "Resources" / "EngineContent";
-		g_ShadersRoot = Mega::FileSystem::GoUpDirectories(Mega::FileSystem::GetExecutableDir(), 3) / "Shaders";
+		std::filesystem::path root;
+
+#ifdef MEGA_ENGINE_ROOT
+	root = MEGA_ENGINE_ROOT;   // dev builds: engine knows where its sources live
+#endif
+
+		std::error_code ec;
+		if (root.empty() || !std::filesystem::exists(root / "Shaders", ec))
+			root = Mega::FileSystem::GoUpDirectories(Mega::FileSystem::GetExecutableDir(), 3); // shipped layout
+
+		g_RootDirectory = root;
+		g_ContentRoot = root / "Resources" / "EngineContent";
+		g_ShadersRoot = root / "Shaders";
 	}
 
 	std::filesystem::path GetRoot(std::string_view relativePath)

@@ -1,4 +1,5 @@
 local standalone = path.getabsolute(_SCRIPT_DIR) == path.getabsolute(_MAIN_SCRIPT_DIR)
+local EngineSourceRoot = path.getabsolute(_SCRIPT_DIR)
 
 include "vendor/premake-plugins/export-compile-commands.lua"
 
@@ -181,6 +182,9 @@ project "MegaEngine"
         defines "MEGA_SHIPPING"
         optimize "On"
         staticruntime "On"
+
+    filter "configurations:Debug or Release"
+        defines { 'MEGA_ENGINE_ROOT="' .. EngineSourceRoot .. '"' }
 
     filter {}
 
