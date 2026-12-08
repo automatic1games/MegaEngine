@@ -1,12 +1,26 @@
 include "vendor/premake-plugins/export-compile-commands.lua"
 
-workspace "FireboxEngine"
+workspace "MegaEngine"
     architecture "x64"
+    startproject "MegaEditor"
     configurations{
         "Debug",
         "Release",
         "Shipping"
     }
+    
+    defines { "JPH_OBJECT_STREAM" }
+
+    filter "configurations:Debug"
+        defines { "JPH_DEBUG", "JPH_DEBUG_RENDERER" }
+
+    filter "configurations:Release"
+        defines { "JPH_DEBUG_RENDERER", "NDEBUG" }
+
+    filter "configurations:Shipping"
+        defines { "NDEBUG" }
+
+    filter {}
 
 outputdir = "%{cfg.buildcfg}-x64"
 
@@ -20,26 +34,26 @@ IncludeDir["entt"] = "ThirdParty/entt/include"
 IncludeDir["assimp"] = "ThirdParty/assimp/include"
 IncludeDir["ImGuizmo"] = "ThirdParty/ImGuizmo/src"
 IncludeDir["json"] = "ThirdParty/json/include"
-IncludeDir["PhysX"] = "ThirdParty/PhysX"
-IncludeDir["PhysXInc"] = "ThirdParty/PhysX/physx/include"
+IncludeDir["JoltPhysics"] = "ThirdParty/JoltPhysics"
 IncludeDir["abseil"] = "ThirdParty/abseil-cpp"
+IncludeDir["cereal"] = "ThirdParty/cereal/include"
 
 include "ThirdParty/Glad"
 include "ThirdParty/ImGui"
 include "ThirdParty/ImGuizmo"
 include "ThirdParty/assimp"
-include "ThirdParty/PhysX"
+include "ThirdParty/JoltPhysics"
 
-project "FireboxRuntime"
-    location "Engine/Source/Runtime"
+project "MegaEngine"
+    location "Source/Engine"
     language "C++"
 
     targetdir ("Binaries/" .. outputdir .. "/%{prj.name}")
     objdir ("Intermediate/" .. outputdir .. "/%{prj.name}")
     
     files{
-        "Engine/Source/Runtime/**.h",
-        "Engine/Source/Runtime/**.cpp"
+        "Source/Engine/**.h",
+        "Source/Engine/**.cpp"
     }
 
     includedirs{
@@ -53,10 +67,10 @@ project "FireboxRuntime"
         "%{IncludeDir.assimp}",
         "%{IncludeDir.ImGuizmo}",
         "%{IncludeDir.json}",
-        "%{IncludeDir.PhysX}",
-        "%{IncludeDir.PhysXInc}",
+        "%{IncludeDir.JoltPhysics}",
         "%{IncludeDir.abseil}",
-        "Engine/Source/Runtime"
+        "%{IncludeDir.cereal}",
+        "Source/Engine"
     }
 
     removefiles{
@@ -69,12 +83,11 @@ project "FireboxRuntime"
         "imgui",
         "ImGuizmo",
         "assimp",
-        "PhysX"
+        "JoltPhysics"
         }
 
     defines{
-        "GLM_FORCE_DEPTH_ZERO_TO_ONE",
-        "PX_PHYSX_STATIC_LIB"
+        "GLM_FORCE_DEPTH_ZERO_TO_ONE"
     }
 
     filter "action:vs2022"
@@ -90,24 +103,24 @@ project "FireboxRuntime"
     filter "system:windows"
         cppdialect "C++20"
         systemversion "latest"
-        defines{ "FIREBOX_PLATFORM_WIN64", "FIREBOX_BUILD_DLL" }
+        defines{ "MEGA_PLATFORM_WIN64", "MEGA_BUILD_DLL" }
         links { "opengl32.lib", "imm32" }
         libdirs{ "ThirdParty/SDL/lib/x64" }
         buildoptions "/utf-8"
 
     filter "system:linux"
         cppdialect "C++20"
-        defines{ "FIREBOX_PLATFORM_LINUX", "FIREBOX_BUILD_DLL" }
+        defines{ "MEGA_PLATFORM_LINUX", "MEGA_BUILD_DLL" }
         links { "GL", "dl", "pthread", "X11" }
         libdirs{ "ThirdParty/SDL/lib/linux-x64" }
         pic "On"
 
     filter "configurations:Debug or Release"
     kind "SharedLib"
-    defines "FIREBOX_BUILD_DLL"
+    defines "MEGA_BUILD_DLL"
     postbuildcommands{
-        "{MKDIR} %{wks.location}/Binaries/" .. outputdir .. "/FireboxEditor",
-        "{COPY} %{cfg.buildtarget.relpath} %{wks.location}/Binaries/" .. outputdir .. "/FireboxEditor",
+        "{MKDIR} %{wks.location}/Binaries/" .. outputdir .. "/MegaEditor",
+        "{COPY} %{cfg.buildtarget.relpath} %{wks.location}/Binaries/" .. outputdir .. "/MegaEditor",
 
         "{MKDIR} %{wks.location}/Binaries/" .. outputdir .. "/Projects/SampleGame",
         "{COPY} %{cfg.buildtarget.relpath} %{wks.location}/Binaries/" .. outputdir .. "/Projects/SampleGame"
@@ -115,27 +128,27 @@ project "FireboxRuntime"
 
     filter "configurations:Shipping"
         kind "StaticLib"
-        defines "FIREBOX_STATIC"
+        defines "MEGA_STATIC"
         postbuildcommands{
-            "{MKDIR} %{wks.location}/Binaries/" .. outputdir .. "/FireboxEditor",
+            "{MKDIR} %{wks.location}/Binaries/" .. outputdir .. "/MegaEditor",
             "{MKDIR} %{wks.location}/Binaries/" .. outputdir .. "/Projects/SampleGame"
         }
 
     filter { "configurations:Debug or Release or Shipping", "system:windows" }
         postbuildcommands{
-            "{COPY} %{wks.location}/ThirdParty/SDL/lib/x64/SDL3.dll %{wks.location}/Binaries/" .. outputdir .. "/FireboxEditor",
+            "{COPY} %{wks.location}/ThirdParty/SDL/lib/x64/SDL3.dll %{wks.location}/Binaries/" .. outputdir .. "/MegaEditor",
             "{COPY} %{wks.location}/ThirdParty/SDL/lib/x64/SDL3.dll %{wks.location}/Binaries/" .. outputdir .. "/Projects/SampleGame"
         }
 
     filter { "configurations:Debug or Release or Shipping", "system:linux" }
         postbuildcommands{
-            "{COPY} %{wks.location}/ThirdParty/SDL/lib/linux-x64/libSDL3.so* %{wks.location}/Binaries/" .. outputdir .. "/FireboxEditor",
+            "{COPY} %{wks.location}/ThirdParty/SDL/lib/linux-x64/libSDL3.so* %{wks.location}/Binaries/" .. outputdir .. "/MegaEditor",
             "{COPY} %{wks.location}/ThirdParty/SDL/lib/linux-x64/libSDL3.so* %{wks.location}/Binaries/" .. outputdir .. "/Projects/SampleGame"
         }
 
     filter "configurations:Debug"
         defines {
-          "FIREBOX_DEBUG",
+          "MEGA_DEBUG",
           " _DEBUG"  
         } 
         symbols "On"
@@ -143,14 +156,14 @@ project "FireboxRuntime"
 
     filter "configurations:Release"
         defines {
-            "FIREBOX_RELEASE",
+            "MEGA_RELEASE",
             "NDEBUG"
         }
         optimize "On"
         staticruntime "Off"
 
     filter "configurations:Shipping"
-        defines "FIREBOX_SHIPPING"
+        defines "MEGA_SHIPPING"
         optimize "On"
         staticruntime "On"
 
@@ -171,8 +184,12 @@ project "SampleGame"
     }
 
     links{
-        "FireboxRuntime"
+        "MegaEngine"
     }
+
+    filter "configurations:Shipping"
+        links { "JoltPhysics" }
+    filter {}
 
     includedirs{
         "ThirdParty/spdlog/include",
@@ -184,10 +201,10 @@ project "SampleGame"
         "ThirdParty/ImGuizmo/src",
         "ThirdParty/assimp/include",
         "ThirdParty/json/include",
-        "ThirdParty/PhysX",
-        "%{IncludeDir.PhysXInc}",
+        "ThirdParty/JoltPhysics",
         "ThirdParty/abseil-cpp",
-        "Engine/Source/Runtime"
+        "ThirdParty/cereal/include",
+        "Source/Engine"
     }
 
     filter "action:vs2022"
@@ -206,7 +223,7 @@ project "SampleGame"
         systemversion "latest"
 
         defines{
-            "FIREBOX_PLATFORM_WIN64"
+            "MEGA_PLATFORM_WIN64"
         }
 
         links {
@@ -215,7 +232,7 @@ project "SampleGame"
 
         filter "configurations:Debug"
             defines {
-                "FIREBOX_DEBUG",
+                "MEGA_DEBUG",
                 " _DEBUG"  
             }
             symbols "On"
@@ -224,7 +241,7 @@ project "SampleGame"
 
         filter "configurations:Release"
             defines {
-                "FIREBOX_RELEASE",
+                "MEGA_RELEASE",
                 "NDEBUG"
             }
             optimize "On"
@@ -232,7 +249,7 @@ project "SampleGame"
             kind "ConsoleApp"
 
         filter "configurations:Shipping"
-            defines "FIREBOX_SHIPPING"
+            defines "MEGA_SHIPPING"
             optimize "On"
             staticruntime "On"
             kind "ConsoleApp"
@@ -246,7 +263,7 @@ project "SampleGame"
         cppdialect "C++20"
 
         defines{
-            "FIREBOX_PLATFORM_LINUX"
+            "MEGA_PLATFORM_LINUX"
         }
 
         links {
@@ -261,7 +278,7 @@ project "SampleGame"
 
         filter { "system:linux", "configurations:Debug" }
             defines {
-                "FIREBOX_DEBUG",
+                "MEGA_DEBUG",
                 "_DEBUG"
             }
             symbols "On"
@@ -270,7 +287,7 @@ project "SampleGame"
 
         filter { "system:linux", "configurations:Release" }
             defines {
-                "FIREBOX_RELEASE",
+                "MEGA_RELEASE",
                 "NDEBUG"
             }
             optimize "On"
@@ -278,7 +295,7 @@ project "SampleGame"
             kind "ConsoleApp"
 
         filter { "system:linux", "configurations:Shipping" }
-            defines "FIREBOX_SHIPPING"
+            defines "MEGA_SHIPPING"
             optimize "On"
             staticruntime "On"
             kind "ConsoleApp"
@@ -286,8 +303,8 @@ project "SampleGame"
         filter {}
 
 
-project "FireboxEditor"
-    location "Engine/Source/Editor"
+project "MegaEditor"
+    location "Source/Editor"
     kind "ConsoleApp"
     language "C++"
 
@@ -295,16 +312,16 @@ project "FireboxEditor"
     objdir ("Intermediate/" .. outputdir .. "/%{prj.name}")
     
     files{
-        "Engine/Source/Editor/**.h",
-        "Engine/Source/Editor/**.cpp",
+        "Source/Editor/**.h",
+        "Source/Editor/**.cpp",
     }
 
     links{
-        "FireboxRuntime",
+        "MegaEngine",
         "Glad",
         "imgui",
         "ImGuizmo",
-        "PhysX"
+        "JoltPhysics"
     }
 
     dependson { "SampleGame" }
@@ -319,12 +336,12 @@ project "FireboxEditor"
         "ThirdParty/assimp/include",
         "ThirdParty/ImGuizmo/src",
         "ThirdParty/json/include",
-        "ThirdParty/PhysX",
-        "%{IncludeDir.PhysXInc}",
+        "ThirdParty/JoltPhysics",
         "ThirdParty/abseil-cpp",
-        "Engine/Source/Runtime",
+        "ThirdParty/cereal/include",
+        "Source/Engine",
         "%{IncludeDir.Glad}",
-        "Engine/Source/Editor"
+        "Source/Editor"
     }
 
     filter "action:vs2022"
@@ -343,7 +360,7 @@ project "FireboxEditor"
         systemversion "latest"
 
         defines{
-            "FIREBOX_PLATFORM_WIN64"
+            "MEGA_PLATFORM_WIN64"
         }
 
         links {
@@ -358,7 +375,7 @@ project "FireboxEditor"
 
         filter "configurations:Debug"
             defines {
-                "FIREBOX_DEBUG",
+                "MEGA_DEBUG",
                 "_DEBUG"
             }
             symbols "On"
@@ -366,14 +383,14 @@ project "FireboxEditor"
 
         filter "configurations:Release"
             defines {
-                "FIREBOX_RELEASE",
+                "MEGA_RELEASE",
                 "NDEBUG"
             }
             optimize "On"
             staticruntime "Off"
 
         filter "configurations:Shipping"
-            defines "FIREBOX_SHIPPING"
+            defines "MEGA_SHIPPING"
             optimize "On"
             staticruntime "On"
 
@@ -386,7 +403,7 @@ project "FireboxEditor"
         cppdialect "C++20"
 
         defines{
-            "FIREBOX_PLATFORM_LINUX"
+            "MEGA_PLATFORM_LINUX"
         }
 
         links {
@@ -403,7 +420,7 @@ project "FireboxEditor"
 
         filter { "system:linux", "configurations:Debug" }
             defines {
-                "FIREBOX_DEBUG",
+                "MEGA_DEBUG",
                 "_DEBUG"
             }
             symbols "On"
@@ -411,14 +428,14 @@ project "FireboxEditor"
 
         filter { "system:linux", "configurations:Release" }
             defines {
-                "FIREBOX_RELEASE",
+                "MEGA_RELEASE",
                 "NDEBUG"
             }
             optimize "On"
             staticruntime "Off"
 
         filter { "system:linux", "configurations:Shipping" }
-            defines "FIREBOX_SHIPPING"
+            defines "MEGA_SHIPPING"
             optimize "On"
             staticruntime "On"
 

@@ -1,11 +1,11 @@
-#include "Firebox.h"
+#include "Mega.h"
 #include "Input/Input.h"
 #include "Scene/Scene.h"
 #include "Scene/Entity.h"
 #include "Components/Components.h"
 #include "Editor/EnginePaths.h"
 
-using namespace Firebox;
+using namespace Mega;
 
 class GameLayer : public Layer
 {
@@ -36,7 +36,7 @@ public:
 
 	void OnAttach() override
 	{
-		FB_WARN("Application has started!");
+		ME_WARN("Application has started!");
 
 		forestLevel->SaveScene(EngineContent::GetRoot("../Resources/EditorContent/Levels/ForestLevel.fbscene").string());
 	}
@@ -56,7 +56,7 @@ public:
 
 	void OnDetach() override
 	{
-		FB_WARN("Application has shutdown!");
+		ME_WARN("Application has shutdown!");
 	}
 
 };
@@ -76,7 +76,7 @@ public:
 	}
 };
 
-Application* Firebox::CreateApp()
+Application* Mega::CreateApp()
 {
 	return new Game;
 }
