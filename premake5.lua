@@ -1,8 +1,13 @@
+local standalone = path.getabsolute(_SCRIPT_DIR) == path.getabsolute(_MAIN_SCRIPT_DIR)
+
 include "vendor/premake-plugins/export-compile-commands.lua"
 
-workspace "MegaEngine"
+if standalone then
+    workspace "MegaEngine"
+        startproject "MegaEditor"
+end
+
     architecture "x64"
-    startproject "MegaEditor"
     configurations{
         "Debug",
         "Release",
@@ -13,12 +18,18 @@ workspace "MegaEngine"
 
     filter "configurations:Debug"
         defines { "JPH_DEBUG", "JPH_DEBUG_RENDERER" }
+        runtime "Debug"
+        staticruntime "Off"
 
     filter "configurations:Release"
         defines { "JPH_DEBUG_RENDERER", "NDEBUG" }
+        runtime "Release"
+        staticruntime "Off"
 
     filter "configurations:Shipping"
         defines { "NDEBUG" }
+        runtime "Release"
+        staticruntime "On"
 
     filter {}
 
@@ -84,7 +95,7 @@ project "MegaEngine"
         "ImGuizmo",
         "assimp",
         "JoltPhysics"
-        }
+    }
 
     defines{
         "GLM_FORCE_DEPTH_ZERO_TO_ONE"
@@ -118,17 +129,20 @@ project "MegaEngine"
     filter "configurations:Debug or Release"
     kind "SharedLib"
     defines "MEGA_BUILD_DLL"
-    postbuildcommands{
-        "{MKDIR} %{wks.location}/Binaries/" .. outputdir .. "/MegaEditor",
-        "{COPY} %{cfg.buildtarget.relpath} %{wks.location}/Binaries/" .. outputdir .. "/MegaEditor",
+    if standalone then
+        postbuildcommands{
+            "{MKDIR} %{wks.location}/Binaries/" .. outputdir .. "/MegaEditor",
+            "{COPY} %{cfg.buildtarget.relpath} %{wks.location}/Binaries/" .. outputdir .. "/MegaEditor",
 
-        "{MKDIR} %{wks.location}/Binaries/" .. outputdir .. "/Projects/SampleGame",
-        "{COPY} %{cfg.buildtarget.relpath} %{wks.location}/Binaries/" .. outputdir .. "/Projects/SampleGame"
-    }
+            "{MKDIR} %{wks.location}/Binaries/" .. outputdir .. "/Projects/SampleGame",
+            "{COPY} %{cfg.buildtarget.relpath} %{wks.location}/Binaries/" .. outputdir .. "/Projects/SampleGame"
+        }
+    end
 
     filter "configurations:Shipping"
         kind "StaticLib"
         defines "MEGA_STATIC"
+    if standalone then
         postbuildcommands{
             "{MKDIR} %{wks.location}/Binaries/" .. outputdir .. "/MegaEditor",
             "{MKDIR} %{wks.location}/Binaries/" .. outputdir .. "/Projects/SampleGame"
@@ -145,11 +159,12 @@ project "MegaEngine"
             "{COPY} %{wks.location}/ThirdParty/SDL/lib/linux-x64/libSDL3.so* %{wks.location}/Binaries/" .. outputdir .. "/MegaEditor",
             "{COPY} %{wks.location}/ThirdParty/SDL/lib/linux-x64/libSDL3.so* %{wks.location}/Binaries/" .. outputdir .. "/Projects/SampleGame"
         }
+    end
 
     filter "configurations:Debug"
         defines {
           "MEGA_DEBUG",
-          " _DEBUG"  
+          "_DEBUG"  
         } 
         symbols "On"
         staticruntime "Off"
@@ -169,6 +184,11 @@ project "MegaEngine"
 
     filter {}
 
+
+-- The game workspace only needs the engine runtime and its dependencies.
+if not standalone then
+    return
+end
 
 project "SampleGame"
     location "Projects/SampleGame"
