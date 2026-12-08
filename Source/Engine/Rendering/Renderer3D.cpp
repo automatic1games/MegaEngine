@@ -1,5 +1,5 @@
 #include "Renderer3D.h"
-#include "Editor/EnginePaths.h"
+#include "FileSystem/EnginePaths.h"
 #include "Components/RenderComponents.h"
 #include "Geometry/PrimitiveShapes.h"
 

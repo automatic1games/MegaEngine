@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Components/Components.h"
-#include "Editor/EnginePaths.h"
+#include "FileSystem/EnginePaths.h"
 
 #include <cereal/cereal.hpp>
 #include <cereal/types/string.hpp>

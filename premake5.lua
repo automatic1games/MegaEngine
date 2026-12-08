@@ -1,5 +1,5 @@
-local standalone = path.getabsolute(_SCRIPT_DIR) == path.getabsolute(_MAIN_SCRIPT_DIR)
-local EngineSourceRoot = path.getabsolute(_SCRIPT_DIR)
+local EngineSourceRoot = path.translate(path.getabsolute(_SCRIPT_DIR), "/")
+local standalone = EngineSourceRoot == path.translate(path.getabsolute(_MAIN_SCRIPT_DIR), "/")
 
 include "vendor/premake-plugins/export-compile-commands.lua"
 
@@ -37,18 +37,18 @@ end
 outputdir = "%{cfg.buildcfg}-x64"
 
 IncludeDir = {}
-IncludeDir["SDL"] = "ThirdParty/SDL/include"
-IncludeDir["Glad"] = "ThirdParty/Glad/include"
-IncludeDir["imgui"] = "ThirdParty/ImGui"
-IncludeDir["glm"] = "ThirdParty/GLM"
-IncludeDir["stb"] = "ThirdParty/stb"
-IncludeDir["entt"] = "ThirdParty/entt/include"
-IncludeDir["assimp"] = "ThirdParty/assimp/include"
-IncludeDir["ImGuizmo"] = "ThirdParty/ImGuizmo/src"
-IncludeDir["json"] = "ThirdParty/json/include"
-IncludeDir["JoltPhysics"] = "ThirdParty/JoltPhysics"
-IncludeDir["abseil"] = "ThirdParty/abseil-cpp"
-IncludeDir["cereal"] = "ThirdParty/cereal/include"
+IncludeDir["SDL"] = path.join(EngineSourceRoot, "ThirdParty/SDL/include")
+IncludeDir["Glad"] = path.join(EngineSourceRoot, "ThirdParty/Glad/include")
+IncludeDir["imgui"] = path.join(EngineSourceRoot, "ThirdParty/ImGui")
+IncludeDir["glm"] = path.join(EngineSourceRoot, "ThirdParty/GLM")
+IncludeDir["stb"] = path.join(EngineSourceRoot, "ThirdParty/stb")
+IncludeDir["entt"] = path.join(EngineSourceRoot, "ThirdParty/entt/include")
+IncludeDir["assimp"] = path.join(EngineSourceRoot, "ThirdParty/assimp/include")
+IncludeDir["ImGuizmo"] = path.join(EngineSourceRoot, "ThirdParty/ImGuizmo/src")
+IncludeDir["json"] = path.join(EngineSourceRoot, "ThirdParty/json/include")
+IncludeDir["JoltPhysics"] = path.join(EngineSourceRoot, "ThirdParty/JoltPhysics")
+IncludeDir["abseil"] = path.join(EngineSourceRoot, "ThirdParty/abseil-cpp")
+IncludeDir["cereal"] = path.join(EngineSourceRoot, "ThirdParty/cereal/include")
 
 include "ThirdParty/Glad"
 include "ThirdParty/ImGui"
@@ -189,7 +189,6 @@ project "MegaEngine"
     filter {}
 
 
--- The game workspace only needs the engine runtime and its dependencies.
 if not standalone then
     return
 end
@@ -328,6 +327,10 @@ project "SampleGame"
 
 
 project "MegaEditor"
+    filter "configurations:Debug or Release"
+        defines { 'MEGA_EDITOR_CONTENT_ROOT="' .. path.translate(path.join(EngineSourceRoot, "Resources/EditorContent"), "/") .. '"' }
+    filter {}
+
     location "Source/Editor"
     kind "ConsoleApp"
     language "C++"

@@ -1,6 +1,6 @@
 #include "EditorUtils.h"
-#include "Editor/EnginePaths.h"
-#include "Editor/EditorPaths.h"
+#include "FileSystem/EnginePaths.h"
+#include "FileSystem/EditorPaths.h"
 #include "Utils/String.h"
 
 Ref<Mega::Texture> MegaEditor::EditorUtils::s_MeshIconTexture = nullptr;

@@ -8,8 +8,8 @@
 #include "Utils/Assert.h"
 #include "Math/Math.h"
 #include "Memory/Ref.h"
-#include "Editor/EnginePaths.h"
-#include "Editor/EditorPaths.h"
+#include "FileSystem/EnginePaths.h"
+#include "FileSystem/EditorPaths.h"
 
 #include <unordered_map>
 #include <unordered_set>

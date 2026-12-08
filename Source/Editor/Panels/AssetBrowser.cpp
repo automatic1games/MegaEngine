@@ -1,8 +1,8 @@
 #include "AssetBrowser.h"
 #include "Core/Log.h"
 #include "Core/EditorUtils.h"
-#include "Editor/EditorPaths.h"
-#include "Editor/EnginePaths.h"
+#include "FileSystem/EditorPaths.h"
+#include "FileSystem/EnginePaths.h"
 
 namespace {
     std::string Lowercase(std::string value)

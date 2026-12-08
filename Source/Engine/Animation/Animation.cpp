@@ -1,7 +1,7 @@
 #include "Animation.h"
 #include "Utils/Assert.h"
 #include "Utils/AssimpHelpers.h"
-#include "Editor/EnginePaths.h"
+#include "FileSystem/EnginePaths.h"
 
 // TO-DO: Investigate this class for memory corruption/fragmentation/leaks
 

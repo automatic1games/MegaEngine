@@ -1,5 +1,5 @@
 #include "Skybox.h"
-#include "Editor/EnginePaths.h"
+#include "FileSystem/EnginePaths.h"
 
 Mega::Skybox::Skybox()
 {

@@ -3,7 +3,7 @@
 #include "Scene/Scene.h"
 #include "Scene/Entity.h"
 #include "Components/Components.h"
-#include "Editor/EnginePaths.h"
+#include "FileSystem/EnginePaths.h"
 
 using namespace Mega;
 

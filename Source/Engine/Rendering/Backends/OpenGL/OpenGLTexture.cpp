@@ -1,7 +1,7 @@
 #include "OpenGLTexture.h"
 #include "Core/Log.h"
 #include "OpenGLDebugger.h"
-#include "Editor/EnginePaths.h"
+#include "FileSystem/EnginePaths.h"
 
 #include <glad/glad.h>
 #define STB_IMAGE_IMPLEMENTATION

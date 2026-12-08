@@ -1,6 +1,6 @@
 #include "Texture.h"
 #include "Rendering/Backends/OpenGL/OpenGLTexture.h"
-#include "Editor/EnginePaths.h"
+#include "FileSystem/EnginePaths.h"
 
 Ref<Mega::Texture> Mega::Texture::Create(const String& path)
 {

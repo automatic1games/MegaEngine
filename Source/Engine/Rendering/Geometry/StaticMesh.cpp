@@ -2,7 +2,7 @@
 #include "Rendering/Renderer3D.h"
 #include "Utils/AssimpHelpers.h"
 #include "Utils/Assert.h"
-#include "Editor/EnginePaths.h"
+#include "FileSystem/EnginePaths.h"
 
 namespace Mega {
 

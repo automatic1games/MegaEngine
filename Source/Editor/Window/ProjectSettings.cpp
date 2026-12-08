@@ -1,6 +1,6 @@
 #include "ProjectSettings.h"
 #include "Rendering/Renderer3D.h"
-#include "Editor/EditorPaths.h"
+#include "FileSystem/EditorPaths.h"
 #include "Core/EditorUtils.h"
 #include "UI/ImGuiExtension.h"
 

@@ -6,7 +6,7 @@
 #include "Components/LightComponents.h"
 #include "Scene/Entity.h"
 #include "UI/ImGuiExtension.h"
-#include "Editor/EnginePaths.h"
+#include "FileSystem/EnginePaths.h"
 #include "Rendering/Renderer3D.h"
 #include "Core/EditorUtils.h"
 #include "UI/MaterialEditor.h"

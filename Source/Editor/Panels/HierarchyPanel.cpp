@@ -5,7 +5,7 @@
 #include "Components/RenderComponents.h"
 #include "Rendering/Geometry/PrimitiveShapes.h"
 #include "Rendering/Renderer3D.h"
-#include "Editor/EditorPaths.h"
+#include "FileSystem/EditorPaths.h"
 
 #include <imgui.h>
 
