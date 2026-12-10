@@ -5,27 +5,19 @@ namespace MegaEditor::EditorContent {
 
 	static std::filesystem::path g_ResourceRoot;
 
-	void Init(const std::filesystem::path& editorContentRoot)
-	{
-		g_ResourceRoot = Mega::FileSystem::RequireDirectory(editorContentRoot);
-	}
-
 	void Init()
 	{
-		if (!g_ResourceRoot.empty())
-			return;
-
-#ifdef MEGA_EDITOR_CONTENT_ROOT
-		Init(Mega::FileSystem::FromUtf8(MEGA_EDITOR_CONTENT_ROOT));
-#else
-		throw std::logic_error("EditorContent::Init(editorContentRoot) must be called by the host");
-#endif
+		g_ResourceRoot = Mega::FileSystem::GoUpDirectories(Mega::FileSystem::GetExecutableDir(), 3) / "Resources" / "EditorContent";
 	}
 
 	std::filesystem::path Get(std::string_view relativePath)
 	{
-		return Mega::FileSystem::Resolve(g_ResourceRoot, relativePath);
+		return (g_ResourceRoot / relativePath).lexically_normal();
 	}
 
-	std::filesystem::path GetRootPath() { return Get(); }
+	std::filesystem::path GetRootPath()
+	{
+		return g_ResourceRoot.lexically_normal();
+	}
+
 }

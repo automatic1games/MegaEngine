@@ -1,55 +1,37 @@
 #include "EnginePaths.h"
 #include "FileSystem.h"
-#include <utility>
 
 namespace Mega::EngineContent {
 
-	struct Roots
-	{
-		std::filesystem::path Root;
-		std::filesystem::path Content;
-		std::filesystem::path Shaders;
-	};
-
-	static Roots g_Paths;
-
-	void Init(const std::filesystem::path& engineRoot)
-	{
-		Roots paths;
-		paths.Root = FileSystem::RequireDirectory(engineRoot);
-		paths.Content = FileSystem::RequireDirectory(paths.Root / "Resources" / "EngineContent");
-		paths.Shaders = FileSystem::RequireDirectory(paths.Root / "Shaders");
-		g_Paths = std::move(paths);
-	}
+	static std::filesystem::path g_RootDirectory;
+	static std::filesystem::path g_ContentRoot;
+	static std::filesystem::path g_ShadersRoot;
 
 	void Init()
 	{
-		if (!g_Paths.Root.empty())
-			return;
-
-#ifdef MEGA_ENGINE_ROOT
-		Init(FileSystem::FromUtf8(MEGA_ENGINE_ROOT));
-#else
-		throw std::logic_error("EngineContent::Init(engineRoot) must be called by the host");
-#endif
+		g_RootDirectory = Mega::FileSystem::GoUpDirectories(Mega::FileSystem::GetExecutableDir(), 3);
+		g_ContentRoot = Mega::FileSystem::GoUpDirectories(Mega::FileSystem::GetExecutableDir(), 3) / "Resources" / "EngineContent";
+		g_ShadersRoot = Mega::FileSystem::GoUpDirectories(Mega::FileSystem::GetExecutableDir(), 3) / "Shaders";
 	}
 
 	std::filesystem::path GetRoot(std::string_view relativePath)
 	{
-		return FileSystem::Resolve(g_Paths.Root, relativePath);
+		return (g_RootDirectory / relativePath).lexically_normal();
 	}
 
 	std::filesystem::path Get(std::string_view relativePath)
 	{
-		return FileSystem::Resolve(g_Paths.Content, relativePath);
+		return (g_ContentRoot / relativePath).lexically_normal();
 	}
 
 	std::filesystem::path Shaders(std::string_view relativePath)
 	{
-		return FileSystem::Resolve(g_Paths.Shaders, relativePath);
+		return (g_ShadersRoot / relativePath).lexically_normal();
 	}
 
-	std::filesystem::path GetEngineRootPath()	{ return GetRoot(); }
-	std::filesystem::path GetContentRootPath()	{ return Get();		}
-	std::filesystem::path GetShadersRootPath()	{ return Shaders(); }
+	MEGA_API std::filesystem::path GetEngineRootPath()
+	{
+		return g_ContentRoot.lexically_normal();
+	}
+
 }

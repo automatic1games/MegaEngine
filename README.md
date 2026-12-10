@@ -15,6 +15,7 @@ A proprietary 3D game engine built in C++, featuring a standalone editor, an ent
 - Stats panel showing FPS and ms/frame
 - Integrated logging with log file saving
 - Runtime entity spawning and destruction
+- Material Editor (simple though)
 ### Entity Component System
 - Built on top of [EnTT](https://github.com/skypjack/entt) with a UUID based entity identity system
 - Core components: `TransformComponent`, `TagComponent`, `IdComponent`, `MeshComponent`, `MaterialComponent`, `StaticMeshComponent`, `SkyboxComponent`, `AnimatorComponent`, `DirectionalLightComponent`, `PointLightComponent`, `SpotLightComponent`, `PostProcessComponent`
@@ -58,7 +59,9 @@ A proprietary 3D game engine built in C++, featuring a standalone editor, an ent
 - Powered by Joly Physics
 - Physics scene management with adding and removing physics actors at runtime
 - BoxCollider class and BoxColliderComponent for rigid body collision
-- BoxCollider debug visualization in the editor viewport (WIP, needs polishing)
+- BoxCollider debug visualization in the editor viewport
+- Raycasting
+- Physics material (friction, restitution)
 ## Dependencies
  
 - SDL3
@@ -155,9 +158,7 @@ git clone https://github.com/BackspinGames/MegaEngine.git -b <branch name>
 - SphereCollider, CapsuleCollider and ConvexCollider
 - RigidBody component with mass, drag and constraints
 - Static and dynamic physics actors
-- Physics material (friction, restitution)
 - Trigger volumes and collision callbacks
-- Raycasting
 - Character controller
 ### Engine
 - Full asset manager with UUID based asset registry and asset handles
@@ -171,5 +172,4 @@ git clone https://github.com/BackspinGames/MegaEngine.git -b <branch name>
 - Play In Editor with pause and stop
 - Editor preferences and project settings
 - Undo/redo system
-- Material Editor (Unreal Engine style)
  

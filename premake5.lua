@@ -1,13 +1,7 @@
-local EngineSourceRoot = path.translate(path.getabsolute(_SCRIPT_DIR), "/")
-local standalone = EngineSourceRoot == path.translate(path.getabsolute(_MAIN_SCRIPT_DIR), "/")
-
 include "vendor/premake-plugins/export-compile-commands.lua"
 
-if standalone then
-    workspace "MegaEngine"
-        startproject "MegaEditor"
-end
-
+workspace "MegaEngine"
+    startproject "MegaEditor"
     architecture "x64"
     configurations{
         "Debug",
@@ -130,20 +124,17 @@ project "MegaEngine"
     filter "configurations:Debug or Release"
     kind "SharedLib"
     defines "MEGA_BUILD_DLL"
-    if standalone then
-        postbuildcommands{
-            "{MKDIR} %{wks.location}/Binaries/" .. outputdir .. "/MegaEditor",
-            "{COPY} %{cfg.buildtarget.relpath} %{wks.location}/Binaries/" .. outputdir .. "/MegaEditor",
+    postbuildcommands{
+        "{MKDIR} %{wks.location}/Binaries/" .. outputdir .. "/MegaEditor",
+        "{COPY} %{cfg.buildtarget.relpath} %{wks.location}/Binaries/" .. outputdir .. "/MegaEditor",
 
-            "{MKDIR} %{wks.location}/Binaries/" .. outputdir .. "/Projects/SampleGame",
-            "{COPY} %{cfg.buildtarget.relpath} %{wks.location}/Binaries/" .. outputdir .. "/Projects/SampleGame"
-        }
-    end
+        "{MKDIR} %{wks.location}/Binaries/" .. outputdir .. "/Projects/SampleGame",
+        "{COPY} %{cfg.buildtarget.relpath} %{wks.location}/Binaries/" .. outputdir .. "/Projects/SampleGame"
+    }
 
     filter "configurations:Shipping"
         kind "StaticLib"
         defines "MEGA_STATIC"
-    if standalone then
         postbuildcommands{
             "{MKDIR} %{wks.location}/Binaries/" .. outputdir .. "/MegaEditor",
             "{MKDIR} %{wks.location}/Binaries/" .. outputdir .. "/Projects/SampleGame"
@@ -160,7 +151,6 @@ project "MegaEngine"
             "{COPY} %{wks.location}/ThirdParty/SDL/lib/linux-x64/libSDL3.so* %{wks.location}/Binaries/" .. outputdir .. "/MegaEditor",
             "{COPY} %{wks.location}/ThirdParty/SDL/lib/linux-x64/libSDL3.so* %{wks.location}/Binaries/" .. outputdir .. "/Projects/SampleGame"
         }
-    end
 
     filter "configurations:Debug"
         defines {
@@ -182,16 +172,8 @@ project "MegaEngine"
         defines "MEGA_SHIPPING"
         optimize "On"
         staticruntime "On"
-
-    filter "configurations:Debug or Release"
-        defines { 'MEGA_ENGINE_ROOT="' .. EngineSourceRoot .. '"' }
-
+        
     filter {}
-
-
-if not standalone then
-    return
-end
 
 project "SampleGame"
     location "Projects/SampleGame"
@@ -327,10 +309,6 @@ project "SampleGame"
 
 
 project "MegaEditor"
-    filter "configurations:Debug or Release"
-        defines { 'MEGA_EDITOR_CONTENT_ROOT="' .. path.translate(path.join(EngineSourceRoot, "Resources/EditorContent"), "/") .. '"' }
-    filter {}
-
     location "Source/Editor"
     kind "ConsoleApp"
     language "C++"

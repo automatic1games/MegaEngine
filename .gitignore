@@ -17,19 +17,13 @@ imgui*.ini
 *.sln
 *.log
 
-cmake-build-*/
-build-*/
-CMakeFiles/
-CMakeCache.txt
-compile_commands.json
-
 Makefile
-Engine/Source/Editor/Makefile
-Engine/Source/Runtime/Makefile
+Source/Editor/Makefile
+Source/Engine/Makefile
 Projects/SampleGame/Makefile
 ThirdParty/Glad/Makefile
 ThirdParty/ImGui/Makefile
 ThirdParty/ImGuizmo/Makefile
-ThirdParty/PhysX/Makefile
+ThirdParty/JoltPhysics/Makefile
 
 !/vendor/bin/
