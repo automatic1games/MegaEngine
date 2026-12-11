@@ -7,7 +7,7 @@ namespace MegaEditor::EditorContent {
 
 	void Init()
 	{
-		g_ResourceRoot = Mega::FileSystem::GoUpDirectories(Mega::FileSystem::GetExecutableDir(), 3) / "Resources" / "EditorContent";
+		g_ResourceRoot = Mega::FileSystem::GoUpDirectories(Mega::FileSystem::GetExecutableDir(), 4) / "Resources" / "EditorContent";
 	}
 
 	std::filesystem::path Get(std::string_view relativePath)

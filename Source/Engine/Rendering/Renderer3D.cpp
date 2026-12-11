@@ -320,6 +320,24 @@ void Mega::Renderer3D::EndScene()
 	s_Data.MainFramebuffer->UnbindFramebuffer();
 }
 
+void Mega::Renderer3D::Present(uint width, uint height)
+{
+	if (width == 0 || height == 0)
+		return;
+
+	auto& framebuffer = s_Data.MainFramebuffer;
+
+	s_Data.RendererAPI->BindFramebuffer(APIEnum::API_READ_FRAMEBUFFER, framebuffer->GetID());
+	s_Data.RendererAPI->BindFramebuffer(APIEnum::API_DRAW_FRAMEBUFFER, 0);
+	s_Data.RendererAPI->ReadBuffer(APIEnum::API_COLOR_ATTACHMENT0);
+	s_Data.RendererAPI->DrawBuffer(APIEnum::API_BACK);
+	s_Data.RendererAPI->Disable(APIEnum::API_SCISSOR_TEST);
+	s_Data.RendererAPI->BlitFramebuffer(0, 0, framebuffer->GetSpecs().Width, framebuffer->GetSpecs().Height, 0, 0, width, height,
+		APIEnum::API_COLOR_BUFFER_BIT, APIEnum::API_NEAREST);
+	s_Data.RendererAPI->BindFramebuffer(APIEnum::API_FRAMEBUFFER, 0);
+	s_Data.RendererAPI->SetViewport(0, 0, width, height);
+}
+
 void Mega::Renderer3D::SubmitMesh(const Ref<Mesh>& mesh, const Ref<Material>& material, const TransformComponent& transform)
 {
 	s_Data.RenderQueue.push_back({ mesh->GetVertexArray(), material, transform.GetTransform(), transform.GetInverseNormal(), nullptr });

@@ -46,6 +46,11 @@ namespace Mega {
 		void SetDisplayMode(DisplayMode mode);
 		void PerformanceCounterStart();
 		void PerformanceCounterEnd();
+		uint GetFramebufferWidth() const;
+		uint GetFramebufferHeight() const;
+		void SetCursorLocked(bool locked);
+		bool IsCursorLocked() const;
+		bool IsFocused() const;
 
 #ifdef WIN32
 		HWND GetHWND();

@@ -19,7 +19,6 @@ namespace Mega {
 
 		inline static float s_RelativeMouseX = 0.0f;
 		inline static float s_RelativeMouseY = 0.0f;
-		inline static bool s_IsRelativeMode = false;
 
 		inline static void OnInputUpdate()
 		{
@@ -35,15 +34,7 @@ namespace Mega {
 			s_CurrentMouseState = SDL_GetMouseState(nullptr, nullptr);
 			currentKeyState = SDL_GetKeyboardState(nullptr);
 
-			if (s_IsRelativeMode)
-			{
-				SDL_GetRelativeMouseState(&s_RelativeMouseX, &s_RelativeMouseY);
-			}
-			else
-			{
-				s_RelativeMouseX = 0.0f;
-				s_RelativeMouseY = 0.0f;
-			}
+			SDL_GetRelativeMouseState(&s_RelativeMouseX, &s_RelativeMouseY);
 		}
 
 		inline static bool IsKeyDown(KeyCode keycode)
@@ -93,18 +84,18 @@ namespace Mega {
 			return Vector2(x, y);
 		}
 
-		inline static void SetRelativeMouseMode(bool enabled)
-		{
-			s_IsRelativeMode = enabled;
-			SDL_SetWindowRelativeMouseMode(SDL_GL_GetCurrentWindow(), enabled);
-
-			s_RelativeMouseX = 0.0f;
-			s_RelativeMouseY = 0.0f;
-		}
-
 		inline static Vector2 GetMouseDelta()
 		{
 			return Vector2(s_RelativeMouseX, s_RelativeMouseY);
+		}
+
+		inline static void ResetMouseDelta()
+		{
+			float x, y;
+			SDL_GetRelativeMouseState(&x, &y);
+
+			s_RelativeMouseX = 0.0f;
+			s_RelativeMouseY = 0.0f;
 		}
 	};
 }

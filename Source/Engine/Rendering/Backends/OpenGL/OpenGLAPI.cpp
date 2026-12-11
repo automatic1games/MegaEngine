@@ -106,6 +106,22 @@ void Mega::OpenGL::OpenGLAPI::Disable(APIEnum target)
 	glDisable(ToGLEnum(target));
 }
 
+void Mega::OpenGL::OpenGLAPI::BlitFramebuffer(uint srcX0, uint srcY0, uint srcX1, uint srcY1, uint dstX0, uint dstY0, uint dstX1, uint dstY1,
+	APIEnum mask, APIEnum filter)
+{
+	glBlitFramebuffer(srcX0, srcY0, srcX1, srcY1, dstX0, dstY0, dstX1, dstY1, ToGLEnum(mask), ToGLEnum(filter));
+}
+
+void Mega::OpenGL::OpenGLAPI::ReadBuffer(APIEnum target)
+{
+	glReadBuffer(ToGLEnum(target));
+}
+
+void Mega::OpenGL::OpenGLAPI::DrawBuffer(APIEnum target)
+{
+	glDrawBuffer(ToGLEnum(target));
+}
+
 GLenum Mega::OpenGL::OpenGLAPI::ToGLEnum(APIEnum value)
 {
 	switch (value)
@@ -138,6 +154,7 @@ GLenum Mega::OpenGL::OpenGLAPI::ToGLEnum(APIEnum value)
 		case APIEnum::API_NOTEQUAL: return GL_NOTEQUAL;
 		case APIEnum::API_GEQUAL:   return GL_GEQUAL;
 		case APIEnum::API_ALWAYS:   return GL_ALWAYS;
+		case APIEnum::API_NEAREST:   return GL_NEAREST;
 
 		// Blend factors
 		case APIEnum::API_ZERO:                return GL_ZERO;
@@ -163,6 +180,10 @@ GLenum Mega::OpenGL::OpenGLAPI::ToGLEnum(APIEnum value)
 		case APIEnum::API_MULTISAMPLE: return GL_MULTISAMPLE;
 		case APIEnum::API_STENCIL_TEST: return GL_STENCIL_TEST;
 		case APIEnum::API_SCISSOR_TEST: return GL_SCISSOR_TEST;
+
+		case APIEnum::API_READ_FRAMEBUFFER: return GL_READ_FRAMEBUFFER;
+		case APIEnum::API_DRAW_FRAMEBUFFER: return GL_DRAW_FRAMEBUFFER;
+		case APIEnum::API_COLOR_ATTACHMENT0: return GL_COLOR_ATTACHMENT0;
 	}
 
 	ME_ASSERT(false, "Assertion Failed: Unsupported APIEnum value in OpenGLAPI::ToGLEnum");

@@ -11,9 +11,8 @@ Mega::Application* Mega::Application::s_Instance = nullptr;
 Mega::Application::Application()
 {
     s_Instance = this;
-    m_Window = std::make_unique<Window>(WindowProperties("Mega Editor", 1600, 900));
+    m_Window = std::make_unique<Window>(WindowProperties("Game", 1600, 900));
     m_Window->Create();
-    m_Window->SetDisplayMode(DisplayMode::Maximized);
 }
 
 Mega::Application::~Application()

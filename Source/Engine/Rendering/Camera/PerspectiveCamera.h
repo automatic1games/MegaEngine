@@ -14,10 +14,15 @@ namespace Mega {
 		Mat4x4 ReversePerspective(float fovY, float aspect, float zNear, float zFar) const;
 		Mat4x4 ReversePerspectiveInfinite(float fovY, float aspect, float zNear) const;
 		inline void SetAspectRatio(float aspectRatio) { m_AspectRatio = aspectRatio; }
+
 		virtual const float GetNearPlane() const override { return m_NearPlane; }
 		virtual const float GetFarPlane() const override { return m_FarPlane; }
 		virtual const float GetFOV() const override { return m_FOV; }
 		virtual const float GetAspectRatio() const override { return m_AspectRatio; }
+
+		void SetFOV(float fov);
+		void SetNearPlane(float nearPlane);
+		void SetFarPlane(float farPlane);
 
 	private:
 		float m_FOV;

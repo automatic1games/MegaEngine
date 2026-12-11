@@ -4,7 +4,7 @@
 Mega::PerspectiveCamera::PerspectiveCamera(float fov, float aspectRatio, float nearPlane, float farPlane) : m_FOV(fov), 
 m_AspectRatio(aspectRatio), m_NearPlane(nearPlane), m_FarPlane(farPlane)
 {
-	CalculateCameraVectors();
+	
 }
 
 Mega::PerspectiveCamera::~PerspectiveCamera()
@@ -46,5 +46,17 @@ Mat4x4 Mega::PerspectiveCamera::ReversePerspectiveInfinite(float fovY, float asp
 	return proj;
 }
 
+void Mega::PerspectiveCamera::SetFOV(float fov)
+{ 
+	m_FOV = fov; 
+}
 
+void Mega::PerspectiveCamera::SetNearPlane(float nearPlane)
+{
+	m_NearPlane = nearPlane;
+}
 
+void Mega::PerspectiveCamera::SetFarPlane(float farPlane)
+{
+	m_FarPlane = farPlane;
+}

@@ -27,6 +27,10 @@ namespace Mega::OpenGL {
 		virtual void CullFace(APIEnum target) override;
 		virtual void Enable(APIEnum target) override;
 		virtual void Disable(APIEnum target) override;
+		virtual void BlitFramebuffer(uint srcX0, uint srcY0, uint srcX1, uint srcY1, uint dstX0, uint dstY0, uint dstX1, uint dstY1,
+			APIEnum mask, APIEnum filter) override;
+		virtual void ReadBuffer(APIEnum target) override;
+		virtual void DrawBuffer(APIEnum target) override;
 
 	private:
 		static GLenum ToGLEnum(APIEnum value);

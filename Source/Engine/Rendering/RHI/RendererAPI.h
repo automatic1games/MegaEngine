@@ -33,6 +33,10 @@ namespace Mega {
 		virtual void CullFace(APIEnum target) = 0;
 		virtual void Enable(APIEnum target) = 0;
 		virtual void Disable(APIEnum target) = 0;
+		virtual void BlitFramebuffer(uint srcX0, uint srcY0, uint srcX1, uint srcY1, uint dstX0, uint dstY0, uint dstX1, uint dstY1, 
+			APIEnum mask, APIEnum filter) = 0;
+		virtual void ReadBuffer(APIEnum target) = 0;
+		virtual void DrawBuffer(APIEnum target) = 0;
 
 		static API GetAPI() { return s_API; }
 		static Scope<RendererAPI> Create();

@@ -4,21 +4,10 @@
 #include "Core/Log.h"
 #include "Utils/String.h"
 
-// Stuff related to input should be handled via CameraComponent/EditorCameraComponent 
-// Also EditorCamera which is currently handled in the EditorViewport, should have it's own class 
-
-void Mega::Camera::OnUpdate(float deltaTime)
+Mega::Camera::Camera()
 {
-	if(m_EnableInput)
-	{
-		ProcessKeyboardInput(deltaTime);
-		ProcessMouseMovement();
-	}
-	else
-	{
-		m_FirstMouseMovement = true;
-	}
-	m_ViewMatrix = glm::lookAt(m_Position, m_Position + m_Front, m_Up);
+	CalculateCameraVectors();
+	RecalculateViewMatrix();
 }
 
 void Mega::Camera::CalculateCameraVectors()
@@ -32,69 +21,72 @@ void Mega::Camera::CalculateCameraVectors()
 	m_Up = glm::normalize(glm::cross(m_Right, m_Front));
 }
 
-void Mega::Camera::ProcessKeyboardInput(float deltaTime)
+void Mega::Camera::RecalculateViewMatrix()
 {
-	if (Mega::Input::IsKeyDown(FBK_KEY_W))
-	{
-		m_Position += (m_CameraSpeed * m_Front) * deltaTime;
-	}
-
-	if (Mega::Input::IsKeyDown(FBK_KEY_S))
-	{
-		m_Position -= (m_CameraSpeed * m_Front) * deltaTime;
-	}
-
-	if (Mega::Input::IsKeyDown(FBK_KEY_A))
-	{
-		m_Position -= (m_CameraSpeed * m_Right) * deltaTime;
-	}
-
-	if (Mega::Input::IsKeyDown(FBK_KEY_D))
-	{
-		m_Position += (m_CameraSpeed * m_Right) * deltaTime;
-	}
-	
-}
-
-void Mega::Camera::ProcessMouseMovement()
-{
-	Vector2 mousePos = Mega::Input::GetMousePosition();
-
-	if (m_FirstMouseMovement)
-	{
-		m_LastMouseX = mousePos.x;
-		m_LastMouseY = mousePos.y;
-		m_FirstMouseMovement = false;
-
-		m_Pitch = glm::degrees(asin(m_Front.y));
-		m_Yaw = glm::degrees(atan2(m_Front.z, m_Front.x));
-	}
-
-	float xOffset = mousePos.x - m_LastMouseX;
-	float yOffset = m_LastMouseY - mousePos.y;
-	m_LastMouseX = mousePos.x;
-	m_LastMouseY = mousePos.y;
-
-	const float sensitivity = 0.1f;
-	xOffset *= sensitivity;
-	yOffset *= sensitivity;
-
-	m_Yaw += xOffset;
-	m_Pitch += yOffset;
-
-	if (m_Pitch > 89.0f)
-	{
-		m_Pitch = 89.0f;
-	}
-	if (m_Pitch < -89.0f)
-	{
-		m_Pitch = -89.0f;
-	}
-
-	CalculateCameraVectors();
+	m_ViewMatrix = glm::lookAt(m_Position, m_Position + m_Front, m_Up);
 }
 
 Scope<Mega::Camera> Mega::Camera::CreatePerspective(float fov, float aspectRatio, float nearPlane, float farPlane)
 {
 	return CreateScope<PerspectiveCamera>(fov, aspectRatio, nearPlane, farPlane);
+}
+
+const float Mega::Camera::GetNearPlane() const
+{
+	return 0.0f;
+}
+
+const float Mega::Camera::GetFarPlane() const
+{
+	return 0.0f;
+}
+
+const float Mega::Camera::GetFOV() const
+{
+	return 0.0f;
+}
+
+const float Mega::Camera::GetAspectRatio() const
+{
+	return 0.0f;
+}
+
+void Mega::Camera::SetPosition(const Vector3& position)
+{
+	m_Position = position;
+	RecalculateViewMatrix();
+}
+
+void Mega::Camera::SetRotation(float yaw, float pitch)
+{
+	m_Yaw = yaw;
+	m_Pitch = glm::clamp(pitch, -89.0f, 89.0f);
+
+	CalculateCameraVectors();
+	RecalculateViewMatrix();
+}
+
+void Mega::Camera::Translate(const Vector3& offset)
+{
+	SetPosition(m_Position + offset);
+}
+
+void Mega::Camera::Rotate(float yawOffset, float pitchOffset)
+{
+	SetRotation(m_Yaw + yawOffset, m_Pitch + pitchOffset);
+}
+
+void Mega::Camera::MoveForward(float distance)
+{
+	Translate(m_Front * distance);
+}
+
+void Mega::Camera::MoveRight(float distance)
+{
+	Translate(m_Right * distance);
+}
+
+void Mega::Camera::MoveUp(float distance)
+{
+	Translate(m_Up * distance);
 }

@@ -9,9 +9,9 @@ namespace Mega::EngineContent {
 
 	void Init()
 	{
-		g_RootDirectory = Mega::FileSystem::GoUpDirectories(Mega::FileSystem::GetExecutableDir(), 3);
-		g_ContentRoot = Mega::FileSystem::GoUpDirectories(Mega::FileSystem::GetExecutableDir(), 3) / "Resources" / "EngineContent";
-		g_ShadersRoot = Mega::FileSystem::GoUpDirectories(Mega::FileSystem::GetExecutableDir(), 3) / "Shaders";
+		g_RootDirectory = Mega::FileSystem::GoUpDirectories(Mega::FileSystem::GetExecutableDir(), 4);
+		g_ContentRoot = Mega::FileSystem::GoUpDirectories(Mega::FileSystem::GetExecutableDir(), 4) / "Resources" / "EngineContent";
+		g_ShadersRoot = Mega::FileSystem::GoUpDirectories(Mega::FileSystem::GetExecutableDir(), 4) / "Shaders";
 	}
 
 	std::filesystem::path GetRoot(std::string_view relativePath)

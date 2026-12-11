@@ -1,5 +1,9 @@
 #pragma once
 
+#include "FileSystem/EnginePaths.h"
+#include "FileSystem/EditorPaths.h"
+#include "FileSystem/GamePaths.h"
+
 #ifdef MEGA_PLATFORM_WIN64
 
 #ifdef __cplusplus
@@ -27,6 +31,7 @@ int main(int argc, char** argv)
 #endif
 	Mega::EngineContent::Init();
 	MegaEditor::EditorContent::Init();
+	Mega::Assets::Init();
 	Mega::Log::Init();
 	auto app = Mega::CreateApp();
 	app->Run();

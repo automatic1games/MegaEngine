@@ -36,6 +36,7 @@ namespace Mega {
 		API_NOTEQUAL,
 		API_GEQUAL,
 		API_ALWAYS,
+		API_NEAREST,
 
 		// Blend factors
 		API_ZERO,
@@ -62,7 +63,11 @@ namespace Mega {
 		API_DITHER,
 		API_MULTISAMPLE,
 		API_STENCIL_TEST,
-		API_SCISSOR_TEST
+		API_SCISSOR_TEST,
+
+		API_READ_FRAMEBUFFER,
+		API_DRAW_FRAMEBUFFER,
+		API_COLOR_ATTACHMENT0
 	};
 
 	inline constexpr APIEnum operator|(APIEnum lApiEnum, APIEnum rApiEnum)

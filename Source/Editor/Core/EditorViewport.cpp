@@ -61,7 +61,6 @@ void MegaEditor::EditorViewport::OnAttach()
 
     m_EditorCamera = CreateRef<Mega::PerspectiveCamera>(60.0f, 16.0f / 9.0f,
         0.01f, 1000.0f);
-    m_EditorCamera->SetInputEnabled(false);
     m_EditorCamera->SetPosition({ 0.0f, 2.0f, 1.0f });
 
     m_JerrycanMesh = CreateRef<Mega::StaticMesh>("Resources/EditorContent/Models/SM_Jerrycan.gltf");
@@ -119,16 +118,12 @@ void MegaEditor::EditorViewport::OnUpdate(float deltaTime)
 {
     if (m_ViewportPanel.IsFocused() && Mega::Input::IsMouseButtonDown(Mega::FBK_MOUSE_BUTTON_RIGHT))
     {
-        m_EditorCamera->SetInputEnabled(true);
         SDL_HideCursor();
     }
     else if (Mega::Input::IsMouseButtonReleased(Mega::FBK_MOUSE_BUTTON_RIGHT))
     {
-        m_EditorCamera->SetInputEnabled(false);
         SDL_ShowCursor();
     }
-    m_EditorCamera->OnUpdate(deltaTime);
-    m_EditorCamera->SetCameraSpeed(m_ViewportPanel.GetCamaraSpeedParam());
     if(m_ViewportPanel.GetViewportSize().x > 0.0f && m_ViewportPanel.GetViewportSize().y > 0.0f)
         m_EditorCamera->SetAspectRatio(m_ViewportPanel.GetViewportSize().x / m_ViewportPanel.GetViewportSize().y);
 

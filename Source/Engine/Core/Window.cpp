@@ -157,6 +157,35 @@ void Mega::Window::SetDisplayMode(DisplayMode displayMode)
     }
 }
 
+uint Mega::Window::GetFramebufferWidth() const
+{
+    int width = 0, height = 0;
+    SDL_GetWindowSizeInPixels(m_SDLWindow, &width, &height);
+    return static_cast<uint>(width);
+}
+
+uint Mega::Window::GetFramebufferHeight() const
+{
+    int width = 0, height = 0;
+    SDL_GetWindowSizeInPixels(m_SDLWindow, &width, &height);
+    return static_cast<uint>(height);
+}
+
+void Mega::Window::SetCursorLocked(bool locked)
+{
+    SDL_SetWindowRelativeMouseMode(m_SDLWindow, locked);
+}
+
+bool Mega::Window::IsCursorLocked() const
+{
+    return SDL_GetWindowRelativeMouseMode(m_SDLWindow);
+}
+
+bool Mega::Window::IsFocused() const
+{
+    return (SDL_GetWindowFlags(m_SDLWindow) & SDL_WINDOW_INPUT_FOCUS) != 0;
+}
+
 void Mega::Window::PerformanceCounterStart()
 {
     m_PerformanceCounterStart = SDL_GetPerformanceCounter();

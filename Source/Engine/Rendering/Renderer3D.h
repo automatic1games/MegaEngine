@@ -10,6 +10,7 @@
 #include "Rendering/Targets/Framebuffer.h"
 #include "Components/LightComponents.h"
 #include "Components/CoreComponents.h"
+#include "Components/RenderComponents.h"
 #include "Rendering/Camera/Camera.h"
 #include "Buffers/GBuffer.h"
 #include "Targets/ShadowMask.h"
@@ -20,7 +21,6 @@
 #include "Scene/Entity.h"
 
 class Mesh;
-class PostProcessComponent;
 
 namespace Mega {
 
@@ -60,6 +60,7 @@ namespace Mega {
 		static void BeginScene(const Camera& camera);
 		static void BeginScene(const Camera& camera, const DirectionalLightComponent& directionalLight);
 		static void EndScene();
+		static void Present(uint width, uint height);
 
 		// Submission
 		static void SubmitMesh(const Ref<Mesh>& mesh, const Ref<Material>& material, const TransformComponent& transform);

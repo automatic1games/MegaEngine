@@ -3,55 +3,136 @@
 #include "Scene/Scene.h"
 #include "Scene/Entity.h"
 #include "Components/Components.h"
-#include "FileSystem/EnginePaths.h"
+#include "FileSystem/GamePaths.h"
+#include "Rendering/Camera/PerspectiveCamera.h"
+#include "Rendering/Renderer3D.h"
+#include "Gameplay/Controllers/FreeFlyCameraController.h"
 
 using namespace Mega;
 
 class GameLayer : public Layer
 {
 public:
+	Window& window = Application::Get().GetWindow();
 
-	Entity player;
-	Ref<StaticMesh> playerMesh = CreateRef<StaticMesh>("../Resources/EditorContent/Models/SM_Cube.glb");
-	Entity ally;
-	Ref<StaticMesh> allyMesh = CreateRef<StaticMesh>("../Resources/EditorContent/Models/SM_Sphere.glb");
-	Entity enemy;
-	Ref<StaticMesh> enemyMesh = CreateRef<StaticMesh>("../Resources/EditorContent/Models/SM_Cone.glb");
+	Entity characterEntity;
+	Ref<StaticMesh> characterMesh = nullptr;
+	Entity planeEntity;
+	Ref<StaticMesh> planeMesh = nullptr;
 
-	Ref<Scene> forestLevel = CreateRef<Scene>();
+	Entity light;
+	Entity postProcess;
 
+	Ref<Scene> testScene = CreateRef<Scene>();
+
+	Ref<PerspectiveCamera> fpsCamera = nullptr;
+	FreeFlyCameraController debugCameraController;
+	 
 	GameLayer() : Layer("Game")
 	{
-		forestLevel->SetSceneName("Forest");
-
-		player = forestLevel->CreateEntity("Player");
-		player.AddComponent<StaticMeshComponent>(playerMesh);
-
-		ally = forestLevel->CreateEntity("Ally");
-		ally.AddComponent<StaticMeshComponent>(allyMesh);
-
-		enemy = forestLevel->CreateEntity("Enemy");
-		enemy.AddComponent<StaticMeshComponent>(enemyMesh);
+		
 	}
 
 	void OnAttach() override
 	{
-		ME_WARN("Application has started!");
+		fpsCamera = CreateRef<Mega::PerspectiveCamera>(60.0f, 16.0f / 9.0f, 0.01f, 1000.0f);
+		debugCameraController.SetEnabled(false);
 
-		forestLevel->SaveScene(EngineContent::GetRoot("../Resources/EditorContent/Levels/ForestLevel.fbscene").string());
+		Renderer3D::SetActiveViewMode(ViewMode::Lit);
+
+		testScene->SetSceneName("TestScene");
+
+		characterMesh = CreateRef<StaticMesh>(Assets::Get("Models/Character.glb").string());
+		characterEntity = testScene->CreateEntity("Character");
+		characterEntity.AddComponent<StaticMeshComponent>(characterMesh);
+
+		planeMesh = CreateRef<StaticMesh>(Assets::Get("Models/SM_Plane.glb").string());
+		planeEntity = testScene->CreateEntity("Plane");
+		planeEntity.AddComponent<StaticMeshComponent>(planeMesh);
+
+		light = testScene->CreateEntity("Light");
+		light.AddComponent<DirectionalLightComponent>();
+
+		postProcess = testScene->CreateEntity("Post Process");
+		postProcess.AddComponent<PostProcessComponent>();
+		postProcess.GetComponent<PostProcessComponent>().EnableFXAA = true;
+
+		testScene->SaveScene(Assets::Get("Levels/TestLevel.mscene").string());
 	}
 
 	void OnUpdate(float deltaTime) override
 	{
-		if (Input::IsKeyDown(FBK_KEY_D))
+		if (!window.IsFocused() || Input::IsKeyDown(FBK_KEY_ESCAPE))
 		{
-			player.GetComponent<TransformComponent>().Position.x += 10.0f * deltaTime;
+			if (window.IsCursorLocked())
+			{
+				window.SetCursorLocked(false);
+				Input::ResetMouseDelta();
+			}
+		}
+		else if (Input::IsMouseButtonClicked(FBK_MOUSE_BUTTON_LEFT))
+		{
+			if (!window.IsCursorLocked())
+			{
+				window.SetCursorLocked(true);
+				Input::ResetMouseDelta();
+			}
 		}
 
-		if (Input::IsKeyClicked(FBK_KEY_L))
+		debugCameraController.SetEnabled(window.IsFocused() && window.IsCursorLocked());
+		debugCameraController.OnUpdate(*fpsCamera, deltaTime);
+
+		if (Input::IsKeyDown(FBK_KEY_ARROW_RIGHT))
 		{
-			forestLevel->SaveScene(EngineContent::GetRoot("../Resources/EditorContent/Levels/ForestLevel.fbscene").string());
+			characterEntity.GetComponent<TransformComponent>().Position.x += 4.0f * deltaTime;
 		}
+		if (Input::IsKeyDown(FBK_KEY_ARROW_LEFT))
+		{
+			characterEntity.GetComponent<TransformComponent>().Position.x -= 4.0f * deltaTime;
+		}
+		if (Input::IsKeyDown(FBK_KEY_ARROW_UP))
+		{
+			characterEntity.GetComponent<TransformComponent>().Position.z += 4.0f * deltaTime;
+		}
+		if (Input::IsKeyDown(FBK_KEY_ARROW_DOWN))
+		{
+			characterEntity.GetComponent<TransformComponent>().Position.z -= 4.0f * deltaTime;
+		}
+		if (Input::IsKeyDown(FBK_KEY_SPACE))
+		{
+			characterEntity.GetComponent<TransformComponent>().Position.y += 4.0f * deltaTime;
+		}
+		if (Input::IsKeyDown(FBK_KEY_LCTRL))
+		{
+			characterEntity.GetComponent<TransformComponent>().Position.y -= 4.0f * deltaTime;
+		}
+	}
+
+	void OnPhysicsUpdate(float deltaTime) override
+	{
+		testScene->OnPhysicsUpdate(deltaTime);
+	}
+
+	void OnRender(float deltaTime) override
+	{	
+		const uint width = window.GetFramebufferWidth();
+		const uint height = window.GetFramebufferHeight();
+
+		if (width == 0 || height == 0)
+			return;
+
+		if (width <= 0 || height <= 0)
+			return;
+
+		Renderer3D::OnViewportResize(width, height);
+
+		fpsCamera->SetAspectRatio(static_cast<float>(width) / static_cast<float>(height));
+
+		Renderer3D::BeginScene(*fpsCamera, light.GetComponent<DirectionalLightComponent>());
+		testScene->OnRender(deltaTime);
+		Renderer3D::EndScene();
+
+		Renderer3D::Present(width, height);
 	}
 
 	void OnDetach() override
