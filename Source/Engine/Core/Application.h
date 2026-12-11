@@ -4,6 +4,7 @@
 #include "Core/CoreMinimal.h"
 #include "Layers/LayerStack.h"
 #include "Core/Window.h"
+#include "ImGui/ImGuiLayer.h"
 
 #include <memory>
 
@@ -11,12 +12,6 @@ namespace Mega {
 
 	class MEGA_API Application
 	{
-	private:
-		static Application* s_Instance;
-		LayerStack m_LayerStack;
-		std::unique_ptr<Window> m_Window;
-		std::string m_WindowName;
-
 	public:
 		Application();
 		~Application();
@@ -35,6 +30,13 @@ namespace Mega {
 		{ 
 			return *m_Window; 
 		}
+
+	private:
+		static Application* s_Instance;
+		LayerStack m_LayerStack;
+		std::unique_ptr<Window> m_Window;
+		std::string m_WindowName;
+		Ref<ImGuiLayer> m_ImGuiLayer = nullptr;
 	};
 
 	Application* CreateApp();

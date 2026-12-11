@@ -13,6 +13,7 @@ Mega::Application::Application()
     s_Instance = this;
     m_Window = std::make_unique<Window>(WindowProperties("Game", 1600, 900));
     m_Window->Create();
+    m_ImGuiLayer = CreateRef<ImGuiLayer>();
 }
 
 Mega::Application::~Application()
@@ -81,6 +82,14 @@ void Mega::Application::Run()
             layer->OnEditorUIRender();
         }
 
+#ifdef MEGA_BUILD_DLL
+        m_ImGuiLayer->Begin();
+        for (Layer* layer : m_LayerStack)
+        {
+            layer->OnImGuiRender();
+        }
+        m_ImGuiLayer->End();
+#endif
         Input::OnInputUpdate();
 
         m_Window->SwapBuffers();

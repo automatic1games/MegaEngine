@@ -28,6 +28,8 @@ public:
 	Ref<PerspectiveCamera> fpsCamera = nullptr;
 	FreeFlyCameraController debugCameraController;
 	 
+	bool devMode = false;
+
 	GameLayer() : Layer("Game")
 	{
 		
@@ -106,6 +108,11 @@ public:
 		{
 			characterEntity.GetComponent<TransformComponent>().Position.y -= 4.0f * deltaTime;
 		}
+
+		if (Input::IsKeyDown(FBK_KEY_LALT) && Input::IsKeyClicked(FBK_KEY_D))
+		{
+			devMode = !devMode;
+		}
 	}
 
 	void OnPhysicsUpdate(float deltaTime) override
@@ -140,6 +147,14 @@ public:
 		ME_WARN("Application has shutdown!");
 	}
 
+	void OnImGuiRender() override
+	{
+		ImGui::Begin("Test Dev Window", &devMode);
+
+		ImGui::Text("This is test dev mode window");
+
+		ImGui::End();
+	}
 };
 
 class Game : public Application

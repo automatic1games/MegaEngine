@@ -20,6 +20,7 @@ namespace Mega {
 		virtual void OnUpdate(float deltaTime) {}
 		virtual void OnPhysicsUpdate(float deltaTime) {}
 		virtual void OnRender(float deltaTime) {}
+		virtual void OnEditorUIRender() {}
 		virtual void OnImGuiRender() {}
 		virtual void OnEvent(Event& event) {}
 

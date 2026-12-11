@@ -189,7 +189,8 @@ project "SampleGame"
     }
 
     links{
-        "MegaEngine"
+        "MegaEngine",
+        "ImGui"
     }
 
     filter "configurations:Shipping"
