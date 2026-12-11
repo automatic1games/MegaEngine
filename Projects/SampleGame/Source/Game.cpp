@@ -27,16 +27,34 @@ public:
 
 	Ref<PerspectiveCamera> fpsCamera = nullptr;
 	FreeFlyCameraController debugCameraController;
-	 
-	bool devMode = false;
+
+	bool showDevTools = false;
 
 	GameLayer() : Layer("Game")
 	{
 		
 	}
 
+	static void BindGameImGuiContext()
+	{
+		ImGuiMemAllocFunc alloc = nullptr;
+		ImGuiMemFreeFunc free = nullptr;
+		void* userData = nullptr;
+
+		ImGuiContext* context = Application::Get().GetImGuiContext(alloc, free, userData);
+
+		IM_ASSERT(context != nullptr);
+
+		ImGui::SetAllocatorFunctions(alloc, free, userData);
+		ImGui::SetCurrentContext(context);
+
+		IM_ASSERT(ImGui::GetCurrentContext() == context);
+	}
+
 	void OnAttach() override
 	{
+		BindGameImGuiContext();
+
 		fpsCamera = CreateRef<Mega::PerspectiveCamera>(60.0f, 16.0f / 9.0f, 0.01f, 1000.0f);
 		debugCameraController.SetEnabled(false);
 
@@ -64,6 +82,11 @@ public:
 
 	void OnUpdate(float deltaTime) override
 	{
+		if (Input::IsKeyDown(FBK_KEY_LALT) && Input::IsKeyClicked(FBK_KEY_D))
+		{
+			showDevTools = !showDevTools;
+		}
+
 		if (!window.IsFocused() || Input::IsKeyDown(FBK_KEY_ESCAPE))
 		{
 			if (window.IsCursorLocked())
@@ -108,11 +131,6 @@ public:
 		{
 			characterEntity.GetComponent<TransformComponent>().Position.y -= 4.0f * deltaTime;
 		}
-
-		if (Input::IsKeyDown(FBK_KEY_LALT) && Input::IsKeyClicked(FBK_KEY_D))
-		{
-			devMode = !devMode;
-		}
 	}
 
 	void OnPhysicsUpdate(float deltaTime) override
@@ -142,18 +160,41 @@ public:
 		Renderer3D::Present(width, height);
 	}
 
+	void OnImGuiRender() override
+	{
+		if (!showDevTools)
+			return;
+
+		ImGui::SetNextWindowSize(ImVec2(360, 220), ImGuiCond_FirstUseEver);
+		if (ImGui::Begin("MegaEngine | Developer Tools", &showDevTools))
+		{
+			const float fps = ImGui::GetIO().Framerate;
+			ImGui::Text("FPS: %.1f", fps);
+			ImGui::Text("Frame time: %.2f ms", fps > 0.0f ? 1000.0f / fps : 0.0f);
+			ImGui::Separator();
+
+			auto& position = characterEntity.GetComponent<TransformComponent>().Position;
+			float xyz[3] = { position.x, position.y, position.z };
+			if (ImGui::DragFloat3("Character position", xyz, 0.1f))
+			{
+				position.x = xyz[0];
+				position.y = xyz[1];
+				position.z = xyz[2];
+			}
+			if (ImGui::Button("Reset position"))
+				position.x = position.y = position.z = 0.0f;
+
+			auto& post = postProcess.GetComponent<PostProcessComponent>();
+			bool fxaa = post.EnableFXAA;
+			if (ImGui::Checkbox("Enable FXAA", &fxaa))
+				post.EnableFXAA = fxaa;
+		}
+		ImGui::End();
+	}
+
 	void OnDetach() override
 	{
 		ME_WARN("Application has shutdown!");
-	}
-
-	void OnImGuiRender() override
-	{
-		ImGui::Begin("Test Dev Window", &devMode);
-
-		ImGui::Text("This is test dev mode window");
-
-		ImGui::End();
 	}
 };
 

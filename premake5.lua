@@ -190,12 +190,11 @@ project "SampleGame"
 
     links{
         "MegaEngine",
-        "ImGui"
+        "Glad",
+        "imgui",
+        "ImGuizmo",
+        "JoltPhysics"
     }
-
-    filter "configurations:Shipping"
-        links { "JoltPhysics" }
-    filter {}
 
     includedirs{
         "ThirdParty/spdlog/include",

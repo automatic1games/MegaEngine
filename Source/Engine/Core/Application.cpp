@@ -31,12 +31,21 @@ void Mega::Application::PushOverlay(Layer* layer)
     m_LayerStack.PushOverlay(layer);
 }
 
+ImGuiContext* Mega::Application::GetImGuiContext(ImGuiMemAllocFunc& alloc,
+    ImGuiMemFreeFunc& free, void*& userData) const
+{
+    ImGui::GetAllocatorFunctions(&alloc, &free, &userData);
+    return m_ImGuiLayer->GetContext();
+}
+
 void Mega::Application::Run()
 {
     m_Window->SetMaxFPS(165.0f);
 
     Renderer3D::Init();
     ME_ASSERT(Physics3D::Init(), "Assertion Failed: Physics3D failed to initialize!");
+
+    m_ImGuiLayer->OnAttach();
 
     for (Layer* layer : m_LayerStack)
     {
@@ -62,6 +71,8 @@ void Mega::Application::Run()
 
 		timer.Tick();
 
+        m_ImGuiLayer->Begin();
+
         for (Layer* layer : m_LayerStack)
         {
             layer->OnUpdate(timer.GetDeltaTime());
@@ -79,17 +90,11 @@ void Mega::Application::Run()
 
         for (Layer* layer : m_LayerStack)
         {
-            layer->OnEditorUIRender();
-        }
-
-#ifdef MEGA_BUILD_DLL
-        m_ImGuiLayer->Begin();
-        for (Layer* layer : m_LayerStack)
-        {
             layer->OnImGuiRender();
         }
+
         m_ImGuiLayer->End();
-#endif
+
         Input::OnInputUpdate();
 
         m_Window->SwapBuffers();
@@ -100,6 +105,9 @@ void Mega::Application::Run()
     {
         layer->OnDetach();
     }
+
+    m_ImGuiLayer->OnDetach();
+
     Physics3D::Cleanup();
     Renderer3D::Shutdown();
 }

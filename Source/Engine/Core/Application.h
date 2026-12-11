@@ -21,6 +21,8 @@ namespace Mega {
 		void PushLayer(Layer* layer);
 		void PushOverlay(Layer* layer);
 
+		ImGuiContext* GetImGuiContext(ImGuiMemAllocFunc& alloc, ImGuiMemFreeFunc& free, void*& userData) const;
+
 		static Application& Get()
 		{
 			return *s_Instance;
@@ -31,7 +33,18 @@ namespace Mega {
 			return *m_Window; 
 		}
 
-	private:
+        // Call once from each game module, after the engine initializes ImGui.
+        void BindImGuiContext()
+        {
+            ImGuiMemAllocFunc alloc = nullptr;
+            ImGuiMemFreeFunc free = nullptr;
+            void* userData = nullptr;
+            ImGuiContext* context = GetImGuiContext(alloc, free, userData);
+            ImGui::SetAllocatorFunctions(alloc, free, userData);
+            ImGui::SetCurrentContext(context);
+        }
+
+    private:
 		static Application* s_Instance;
 		LayerStack m_LayerStack;
 		std::unique_ptr<Window> m_Window;

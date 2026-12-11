@@ -18,6 +18,8 @@ namespace Mega {
 		virtual void OnDetach() override;
 		virtual void OnEvent(Event& event) override;
 
+        ImGuiContext* GetContext() const { return m_Context; }
+
 		void Begin();
 		void End();
 
