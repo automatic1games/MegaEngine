@@ -97,5 +97,13 @@ namespace Mega {
 			s_RelativeMouseX = 0.0f;
 			s_RelativeMouseY = 0.0f;
 		}
+
+		inline static void ShowCursor(bool show)
+		{
+			if (show)
+				SDL_ShowCursor();
+			else
+				SDL_HideCursor();
+		}
 	};
 }

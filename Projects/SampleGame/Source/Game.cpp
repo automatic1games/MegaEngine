@@ -7,6 +7,9 @@
 #include "Rendering/Camera/PerspectiveCamera.h"
 #include "Rendering/Renderer3D.h"
 #include "Gameplay/Controllers/FreeFlyCameraController.h"
+#include "DevTools/GameContext.h"
+#include "DevTools/SceneHierarchy.h"
+#include "DevTools/Gizmos.h"
 
 using namespace Mega;
 
@@ -29,8 +32,11 @@ public:
 	FreeFlyCameraController debugCameraController;
 
 	bool showDevTools = false;
+	Dev::GameContext gameContext;
+	Dev::SceneHierarchy sceneHierarchy;
+	Dev::Gizmos gizmos;
 
-	GameLayer() : Layer("Game")
+	GameLayer() : Layer("Game"), sceneHierarchy("Scene", gameContext), gizmos(gameContext)
 	{
 		
 	}
@@ -78,13 +84,26 @@ public:
 		postProcess.GetComponent<PostProcessComponent>().EnableFXAA = true;
 
 		testScene->SaveScene(Assets::Get("Levels/TestLevel.mscene").string());
+
+		gameContext.SetCurrentScene(testScene);
 	}
 
 	void OnUpdate(float deltaTime) override
 	{
-		if (Input::IsKeyDown(FBK_KEY_LALT) && Input::IsKeyClicked(FBK_KEY_D))
+		if (Input::IsKeyClicked(FBK_KEY_F1))
 		{
-			showDevTools = !showDevTools;
+			if (!showDevTools)
+			{
+				showDevTools = true;
+				window.SetCursorLocked(false);
+				Input::ResetMouseDelta();
+			}
+			else
+			{
+				showDevTools = false;
+				window.SetCursorLocked(true);
+				Input::ResetMouseDelta();
+			}
 		}
 
 		if (!window.IsFocused() || Input::IsKeyDown(FBK_KEY_ESCAPE))
@@ -93,14 +112,16 @@ public:
 			{
 				window.SetCursorLocked(false);
 				Input::ResetMouseDelta();
+				debugCameraController.SetEnabled(false);
 			}
 		}
-		else if (Input::IsMouseButtonClicked(FBK_MOUSE_BUTTON_LEFT))
+		else if (Input::IsMouseButtonClicked(FBK_MOUSE_BUTTON_LEFT) && !showDevTools)
 		{
 			if (!window.IsCursorLocked())
 			{
 				window.SetCursorLocked(true);
 				Input::ResetMouseDelta();
+				debugCameraController.SetEnabled(true);
 			}
 		}
 
@@ -165,31 +186,23 @@ public:
 		if (!showDevTools)
 			return;
 
+		static bool showHierarchy = false;
 		ImGui::SetNextWindowSize(ImVec2(360, 220), ImGuiCond_FirstUseEver);
 		if (ImGui::Begin("MegaEngine | Developer Tools", &showDevTools))
 		{
-			const float fps = ImGui::GetIO().Framerate;
-			ImGui::Text("FPS: %.1f", fps);
-			ImGui::Text("Frame time: %.2f ms", fps > 0.0f ? 1000.0f / fps : 0.0f);
-			ImGui::Separator();
-
-			auto& position = characterEntity.GetComponent<TransformComponent>().Position;
-			float xyz[3] = { position.x, position.y, position.z };
-			if (ImGui::DragFloat3("Character position", xyz, 0.1f))
+			if (ImGui::Button("Hierarchy"))
 			{
-				position.x = xyz[0];
-				position.y = xyz[1];
-				position.z = xyz[2];
+				showHierarchy = true;
 			}
-			if (ImGui::Button("Reset position"))
-				position.x = position.y = position.z = 0.0f;
-
-			auto& post = postProcess.GetComponent<PostProcessComponent>();
-			bool fxaa = post.EnableFXAA;
-			if (ImGui::Checkbox("Enable FXAA", &fxaa))
-				post.EnableFXAA = fxaa;
 		}
 		ImGui::End();
+
+		if (showHierarchy)
+		{
+			sceneHierarchy.Render(&showHierarchy);
+		}
+
+		gizmos.Render(fpsCamera->GetViewMatrix(), fpsCamera->GetPerspective(), window.GetWindowSize());
 	}
 
 	void OnDetach() override

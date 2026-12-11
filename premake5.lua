@@ -1,7 +1,12 @@
 include "vendor/premake-plugins/export-compile-commands.lua"
 
+newoption {
+    trigger = "with-editor",
+    description = "Include the editor project in the build"
+}
+
 workspace "MegaEngine"
-    startproject "MegaEditor"
+    startproject "SampleGame"
     architecture "x64"
     configurations{
         "Debug",
@@ -31,18 +36,18 @@ workspace "MegaEngine"
 outputdir = "%{cfg.buildcfg}-x64"
 
 IncludeDir = {}
-IncludeDir["SDL"] = path.join(EngineSourceRoot, "ThirdParty/SDL/include")
-IncludeDir["Glad"] = path.join(EngineSourceRoot, "ThirdParty/Glad/include")
-IncludeDir["imgui"] = path.join(EngineSourceRoot, "ThirdParty/ImGui")
-IncludeDir["glm"] = path.join(EngineSourceRoot, "ThirdParty/GLM")
-IncludeDir["stb"] = path.join(EngineSourceRoot, "ThirdParty/stb")
-IncludeDir["entt"] = path.join(EngineSourceRoot, "ThirdParty/entt/include")
-IncludeDir["assimp"] = path.join(EngineSourceRoot, "ThirdParty/assimp/include")
-IncludeDir["ImGuizmo"] = path.join(EngineSourceRoot, "ThirdParty/ImGuizmo/src")
-IncludeDir["json"] = path.join(EngineSourceRoot, "ThirdParty/json/include")
-IncludeDir["JoltPhysics"] = path.join(EngineSourceRoot, "ThirdParty/JoltPhysics")
-IncludeDir["abseil"] = path.join(EngineSourceRoot, "ThirdParty/abseil-cpp")
-IncludeDir["cereal"] = path.join(EngineSourceRoot, "ThirdParty/cereal/include")
+IncludeDir["SDL"] = "ThirdParty/SDL/include"
+IncludeDir["Glad"] = "ThirdParty/Glad/include"
+IncludeDir["imgui"] = "ThirdParty/ImGui"
+IncludeDir["glm"] = "ThirdParty/GLM"
+IncludeDir["stb"] = "ThirdParty/stb"
+IncludeDir["entt"] = "ThirdParty/entt/include"
+IncludeDir["assimp"] = "ThirdParty/assimp/include"
+IncludeDir["ImGuizmo"] = "ThirdParty/ImGuizmo/src"
+IncludeDir["json"] = "ThirdParty/json/include"
+IncludeDir["JoltPhysics"] = "ThirdParty/JoltPhysics"
+IncludeDir["abseil"] = "ThirdParty/abseil-cpp"
+IncludeDir["cereal"] = "ThirdParty/cereal/include"
 
 include "ThirdParty/Glad"
 include "ThirdParty/ImGui"
@@ -125,32 +130,47 @@ project "MegaEngine"
     kind "SharedLib"
     defines "MEGA_BUILD_DLL"
     postbuildcommands{
-        "{MKDIR} %{wks.location}/Binaries/" .. outputdir .. "/MegaEditor",
-        "{COPY} %{cfg.buildtarget.relpath} %{wks.location}/Binaries/" .. outputdir .. "/MegaEditor",
-
         "{MKDIR} %{wks.location}/Binaries/" .. outputdir .. "/Projects/SampleGame",
         "{COPY} %{cfg.buildtarget.relpath} %{wks.location}/Binaries/" .. outputdir .. "/Projects/SampleGame"
     }
+    if _OPTIONS["with-editor"] then
+        postbuildcommands {
+            "{MKDIR} %{wks.location}/Binaries/" .. outputdir .. "/MegaEditor",
+            "{COPY} %{cfg.buildtarget.relpath} %{wks.location}/Binaries/" .. outputdir .. "/MegaEditor"
+        }
+    end
 
     filter "configurations:Shipping"
         kind "StaticLib"
         defines "MEGA_STATIC"
         postbuildcommands{
-            "{MKDIR} %{wks.location}/Binaries/" .. outputdir .. "/MegaEditor",
             "{MKDIR} %{wks.location}/Binaries/" .. outputdir .. "/Projects/SampleGame"
         }
+        if _OPTIONS["with-editor"] then
+            postbuildcommands {
+                "{MKDIR} %{wks.location}/Binaries/" .. outputdir .. "/MegaEditor"
+            }
+        end
 
     filter { "configurations:Debug or Release or Shipping", "system:windows" }
         postbuildcommands{
-            "{COPY} %{wks.location}/ThirdParty/SDL/lib/x64/SDL3.dll %{wks.location}/Binaries/" .. outputdir .. "/MegaEditor",
             "{COPY} %{wks.location}/ThirdParty/SDL/lib/x64/SDL3.dll %{wks.location}/Binaries/" .. outputdir .. "/Projects/SampleGame"
         }
+        if _OPTIONS["with-editor"] then
+            postbuildcommands{
+                "{COPY} %{wks.location}/ThirdParty/SDL/lib/x64/SDL3.dll %{wks.location}/Binaries/" .. outputdir .. "/MegaEditor"
+            }
+        end
 
     filter { "configurations:Debug or Release or Shipping", "system:linux" }
         postbuildcommands{
-            "{COPY} %{wks.location}/ThirdParty/SDL/lib/linux-x64/libSDL3.so* %{wks.location}/Binaries/" .. outputdir .. "/MegaEditor",
             "{COPY} %{wks.location}/ThirdParty/SDL/lib/linux-x64/libSDL3.so* %{wks.location}/Binaries/" .. outputdir .. "/Projects/SampleGame"
         }
+        if _OPTIONS["with-editor"] then
+            postbuildcommands{
+                "{COPY} %{wks.location}/ThirdParty/SDL/lib/linux-x64/libSDL3.so* %{wks.location}/Binaries/" .. outputdir .. "/MegaEditor"
+            }
+        end
 
     filter "configurations:Debug"
         defines {
@@ -307,8 +327,9 @@ project "SampleGame"
 
         filter {}
 
-
-project "MegaEditor"
+if _OPTIONS["with-editor"] then
+    
+    project "MegaEditor"
     location "Source/Editor"
     kind "ConsoleApp"
     language "C++"
@@ -445,3 +466,4 @@ project "MegaEditor"
             staticruntime "On"
 
         filter {}
+end
