@@ -22,7 +22,7 @@ void Mega::ImGuiLayer::OnAttach()
     m_IO->ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
     m_IO->ConfigFlags |= ImGuiConfigFlags_DockingEnable;
 
-	ImGui::StyleColorsDark();
+	ImGui::StyleColorsLight();
 
 	Mega::Window& window = Mega::Application::Get().GetWindow();
 	SDL_Window* sdlWindow = window.GetSDLWindow();

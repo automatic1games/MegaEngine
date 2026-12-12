@@ -61,43 +61,93 @@ layout (std140, binding = 0) uniform ShadowUniformBlock
 
 uniform float u_CascadePlaneDistances[16];
 uniform int u_CascadeCount;
-uniform sampler2DArray u_ShadowMap;
+uniform sampler2DArrayShadow u_ShadowMap;
 uniform mat4 u_View;
 uniform float u_ShadowWorldTexelSize[16];
 uniform float u_ShadowDepthRange[16];
 
-const vec2 POISSON_DISK[32] = vec2[](
-    vec2(0.27885360, -0.94997849),  vec2(-0.44994136, -0.55357852),
-    vec2(0.47294243, 0.35339897),   vec2(-0.15615636, -0.94040556),
-    vec2(-0.56272405, 0.01071058),  vec2(0.29976888, 0.08988296),
-    vec2(0.91442614, -0.32681091),  vec2(0.07245618, 0.94623153),
-    vec2(-0.24293125, 0.10408126),  vec2(0.72341380, 0.15470429),
-    vec2(-0.84041605, -0.53441823), vec2(0.27136889, -0.27033564),
-    vec2(-0.46604436, 0.87330918),  vec2(-0.65772270, 0.45825360),
-    vec2(0.11389949, 0.36922850),   vec2(0.99507521, 0.01905259),
-    vec2(0.58415873, -0.15568007),  vec2(-0.87294459, -0.23676143),
-    vec2(0.00117223, -0.64269624),  vec2(0.53166886, -0.74321707),
-    vec2(-0.19475744, -0.32139479), vec2(-0.88566945, 0.16835519),
-    vec2(-0.36764561, 0.50372898),  vec2(0.59224461, 0.72140516),
-    vec2(-0.08707635, 0.60283320),  vec2(0.79441621, 0.48731088),
-    vec2(0.27117021, 0.65741462),   vec2(0.04290243, -0.08391496),
-    vec2(0.63042878, -0.46535053),  vec2(-0.45608826, -0.85062513),
-    vec2(-0.57244003, -0.28684735), vec2(0.28800010, -0.57297263)
-);
+const float CASCADE_BLEND_FRACTION = 0.10;
+const float SHADOW_CONSTANT_BIAS = 0.5;
+const float SHADOW_SLOPE_BIAS = 1.0;
 
-float randomAngle(vec3 seed)
+// Separable 5x5 weighted PCF, compressed into 9 bilinear comparison taps.
+// Requires GL_LINEAR min/mag filtering and a comparison-enabled sampler.
+// The 1D kernel [1, 3, 4, 3, 1] has a total weight of 12.
+// Interpolating it at the receiver's fractional texel coordinate gives six
+// effective texels, grouped into three pairs along each axis.
+float SampleShadowPCF5x5(int layer, vec2 uv, float referenceDepth,
+                         vec2 resolution)
 {
-    return fract(sin(dot(seed, vec3(12.9898, 78.233, 45.5432))) * 43758.5453) * 6.28318530718;
+    vec2 texel = uv * resolution - 0.5;
+    vec2 base = floor(texel);
+    vec2 f = texel - base;
+    vec2 baseUV = (base + 0.5) / resolution;
+    vec2 texelSize = 1.0 / resolution;
+
+    vec2 w0 = 4.0 - 3.0 * f;
+    vec2 w1 = vec2(7.0);
+    vec2 w2 = 1.0 + 3.0 * f;
+
+    vec2 o0 = -2.0 + (3.0 - 2.0 * f) / w0;
+    vec2 o1 = (3.0 + f) / w1;
+    vec2 o2 = 2.0 + f / w2;
+
+    vec3 wx = vec3(w0.x, w1.x, w2.x);
+    vec3 wy = vec3(w0.y, w1.y, w2.y);
+    vec3 ox = vec3(o0.x, o1.x, o2.x);
+    vec3 oy = vec3(o0.y, o1.y, o2.y);
+
+    float visibility = 0.0;
+    for (int y = 0; y < 3; ++y)
+    {
+        for (int x = 0; x < 3; ++x)
+        {
+            vec2 sampleUV = baseUV + vec2(ox[x], oy[y]) * texelSize;
+            visibility += wx[x] * wy[y] * texture(u_ShadowMap, vec4(sampleUV, float(layer), referenceDepth));
+        }
+    }
+    return visibility / 144.0;
+}
+
+float SampleShadowCascade(int layer, vec3 N, vec3 L, vec3 worldPos)
+{   
+    mat4 lightMatrix = LighSpaceMatrices[layer];
+    vec4 clip = lightMatrix * vec4(worldPos, 1.0);
+    vec3 p = clip.xyz / clip.w;
+    p.xy = p.xy * 0.5 + 0.5;
+    if (any(lessThan(p, vec3(0.0))) || any(greaterThan(p, vec3(1.0))))
+        return 0.0;
+
+    vec2 resolution = vec2(textureSize(u_ShadowMap, 0).xy);
+    vec3 rowX = vec3(lightMatrix[0][0], lightMatrix[1][0], lightMatrix[2][0]);
+    vec3 rowZ = vec3(lightMatrix[0][2], lightMatrix[1][2], lightMatrix[2][2]);
+    float scaleX = length(rowX);
+    float scaleZ = length(rowZ);
+    float worldTexelSize = scaleX > 0.0 ? 2.0 / (scaleX * resolution.x) : u_ShadowWorldTexelSize[layer];
+    float depthRange = scaleZ > 0.0 ? 1.0 / scaleZ : u_ShadowDepthRange[layer];
+
+    float NdotL = clamp(dot(N, L), 0.0, 1.0);
+    float sinTheta = sqrt(max(1.0 - NdotL * NdotL, 0.0));
+    float tanTheta = min(sinTheta / max(NdotL, 0.1), 4.0);
+    float worldBias = worldTexelSize * (SHADOW_CONSTANT_BIAS + SHADOW_SLOPE_BIAS * tanTheta);
+    float bias = worldBias / max(depthRange, 0.0001);
+    float referenceDepth = clamp(p.z + bias, 0.0, 1.0);
+
+    return 1.0 - SampleShadowPCF5x5(layer, p.xy, referenceDepth, resolution);
 }
 
 float CalculateShadow(vec3 lightDirection, vec3 normal, vec3 fragPosWorldSpace)
 {
-    vec4 fragPosView = u_View * vec4(fragPosWorldSpace, 1.0);
-    float viewDepth = abs(fragPosView.z);
+    int cascadeCount = clamp(u_CascadeCount, 0, min(textureSize(u_ShadowMap, 0).z, 16));
+    if (cascadeCount == 0 || dot(lightDirection, lightDirection) < 1e-8)
+        return 0.0;
 
-    int layer = u_CascadeCount - 1;
+    float viewDepth = abs((u_View * vec4(fragPosWorldSpace, 1.0)).z);
+    if (viewDepth >= u_CascadePlaneDistances[cascadeCount - 1])
+        return 0.0;
 
-    for (int i = 0; i < u_CascadeCount - 1; ++i)
+    int layer = cascadeCount - 1;
+    for (int i = 0; i < cascadeCount - 1; ++i)
     {
         if (viewDepth < u_CascadePlaneDistances[i])
         {
@@ -106,55 +156,29 @@ float CalculateShadow(vec3 lightDirection, vec3 normal, vec3 fragPosWorldSpace)
         }
     }
 
-    vec4 lightClip = LighSpaceMatrices[layer] * vec4(fragPosWorldSpace, 1.0);
-    vec3 p = lightClip.xyz / lightClip.w;
-    p.xy = p.xy * 0.5 + 0.5;
-
-    if (any(lessThan(p, vec3(0.0))) || any(greaterThan(p, vec3(1.0))))
-    {
-        return 0.0;
-    }
-
     vec3 N = normalize(normal);
     vec3 L = normalize(-lightDirection);
+    if (dot(N, L) <= 0.0)
+        return 0.0;
 
-    float NdotL = clamp(dot(N, L), 0.0, 1.0);
-    float sinTheta = sqrt(max(1.0 - NdotL - NdotL, 0.0));
-    float tanTheta = sinTheta / max(NdotL, 0.2);
-    float worldBias = 0.002 + 0.5 * u_ShadowWorldTexelSize[layer] * tanTheta;
-    float bias = worldBias / max(u_ShadowDepthRange[layer], 0.0001);
-
-    bias = clamp(bias, 0.0001, 0.0005);
-
-    vec2 texelSize = 1.0 / vec2(textureSize(u_ShadowMap, 0).xy);
-
-    float angle = randomAngle(fragPosWorldSpace);
-
-    float c = cos(angle);
-    float s = sin(angle);
-
-    mat2 rotation = mat2(c, -s, s, c);
-    float filterRadius = 2.5;
-    float shadow = 0.0;
-
-    const bool SHADOW_MAP_REVERSED_Z = false;
-    for (int i = 0; i < 32; ++i)
+    float shadow = SampleShadowCascade(layer, N, L, fragPosWorldSpace);
+    float splitStart = layer > 0 ? u_CascadePlaneDistances[layer - 1] : 0.0;
+    float splitEnd = u_CascadePlaneDistances[layer];
+    float blendStart = splitEnd - (splitEnd - splitStart) * CASCADE_BLEND_FRACTION;
+    if (viewDepth > blendStart)
     {
-        vec2 offset = rotation * POISSON_DISK[i] * texelSize * filterRadius;
-
-        float sampledDepth = texture(u_ShadowMap, vec3(p.xy + offset, layer)).r;
-
-        if (SHADOW_MAP_REVERSED_Z)
+        float blend = smoothstep(blendStart, splitEnd, viewDepth);
+        if (layer + 1 < cascadeCount)
         {
-            shadow += (p.z + bias < sampledDepth) ? 1.0 : 0.0;
+            float nextShadow = SampleShadowCascade(layer + 1, N, L, fragPosWorldSpace);
+            shadow = mix(shadow, nextShadow, blend);
         }
         else
         {
-            shadow += (p.z - bias > sampledDepth) ? 1.0 : 0.0;
+            shadow *= 1.0 - blend;
         }
     }
-
-    return shadow / 32.0;
+    return shadow;
 }
 
 float DistributionGGX(vec3 N, vec3 H, float roughness)

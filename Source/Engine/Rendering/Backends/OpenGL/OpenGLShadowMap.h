@@ -16,5 +16,18 @@ namespace Mega::OpenGL {
 
 	private:
 		void Invalidate();
+
+		int m_PreviousClipOrigin = 0;
+		int m_PreviousClipDepthMode = 0;
+		int m_PreviousDepthFunc = 0;
+		int m_PreviousDrawFBO = 0;
+		int m_PreviousReadFBO = 0;
+		int m_PreviousViewport[4]{};
+		double m_PreviousClearDepth = 1.0;
+		double m_PreviousDepthRange[2]{ 0.0, 1.0 };
+		unsigned char m_PreviousDepthMask = 1;
+		bool m_PreviousDepthTest = false;
+		bool m_PreviousScissorTest = false;
+		bool m_ShadowPassBound = false;
 	};
 }

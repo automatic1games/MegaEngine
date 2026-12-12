@@ -6,7 +6,6 @@
 
 Mega::OpenGL::OpenGLGBuffer::OpenGLGBuffer()
 {
-    
 }
 
 Mega::OpenGL::OpenGLGBuffer::~OpenGLGBuffer()
@@ -98,7 +97,7 @@ void Mega::OpenGL::OpenGLGBuffer::Invalidate()
 
     glGenTextures(1, &m_GBufferInfo.Position);
     glBindTexture(GL_TEXTURE_2D, m_GBufferInfo.Position);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB16F, m_GBufferInfo.Width, m_GBufferInfo.Height, 0, GL_RGBA, GL_FLOAT, NULL);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB32F, m_GBufferInfo.Width, m_GBufferInfo.Height, 0, GL_RGBA, GL_FLOAT, NULL);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
