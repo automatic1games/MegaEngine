@@ -20,8 +20,14 @@ public:
 
 	Entity characterEntity;
 	Ref<StaticMesh> characterMesh = nullptr;
+	Ref<BoxCollider> characterCollider = nullptr;
+
 	Entity planeEntity;
 	Ref<StaticMesh> planeMesh = nullptr;
+	Ref<BoxCollider> planeCollider = nullptr;
+
+	Entity doorEntity;
+	Ref<StaticMesh> doorMesh = nullptr;
 
 	Entity light;
 	Entity postProcess;
@@ -30,6 +36,10 @@ public:
 
 	Ref<PerspectiveCamera> fpsCamera = nullptr;
 	FreeFlyCameraController debugCameraController;
+
+	Ref<Texture> hdri;
+	Ref<Sky> sky;
+
 
 	bool showDevTools = false;
 	Dev::GameContext gameContext;
@@ -71,10 +81,24 @@ public:
 		characterMesh = CreateRef<StaticMesh>(Assets::Get("Models/Character.glb").string());
 		characterEntity = testScene->CreateEntity("Character");
 		characterEntity.AddComponent<StaticMeshComponent>(characterMesh);
+		characterCollider = CreateRef<BoxCollider>();
+		characterCollider->CreateBoxCollider(characterEntity.GetComponent<TransformComponent>(), { 0.5f, 0.5f, 0.5f }, JPH::EMotionType::Kinematic);
+		characterEntity.AddComponent<BoxColliderComponent>(characterCollider);
 
 		planeMesh = CreateRef<StaticMesh>(Assets::Get("Models/SM_Plane.glb").string());
 		planeEntity = testScene->CreateEntity("Plane");
 		planeEntity.AddComponent<StaticMeshComponent>(planeMesh);
+		planeEntity.GetComponent<TransformComponent>().Scale.x = 5.0f;
+		planeEntity.GetComponent<TransformComponent>().Scale.z = 5.0f;
+		planeCollider = CreateRef<BoxCollider>();
+		planeCollider->CreateBoxCollider(planeEntity.GetComponent<TransformComponent>(), { 1.0f, 1.0f, 1.0f }, JPH::EMotionType::Static);
+		planeEntity.AddComponent<BoxColliderComponent>(planeCollider);
+
+		doorMesh = CreateRef<StaticMesh>(Assets::Get("Models/SM_Door.glb").string());
+		doorEntity = testScene->CreateEntity("Arena");
+		doorEntity.AddComponent<StaticMeshComponent>(doorMesh);
+		doorEntity.GetComponent<TransformComponent>().Position.x += 2.0f;
+		doorEntity.GetComponent<TransformComponent>().Position.y += 1.0f;
 
 		light = testScene->CreateEntity("Light");
 		light.AddComponent<DirectionalLightComponent>();
@@ -82,6 +106,10 @@ public:
 		postProcess = testScene->CreateEntity("Post Process");
 		postProcess.AddComponent<PostProcessComponent>();
 		postProcess.GetComponent<PostProcessComponent>().EnableFXAA = true;
+
+		hdri = Mega::Texture::Create(Assets::Get("Sky/HDRI_Cloudy_Sky.hdr").string());
+		sky = CreateRef<Mega::Sky>(hdri, 512, 32);
+		Renderer3D::SetSky(sky);
 
 		testScene->SaveScene(Assets::Get("Levels/TestLevel.mscene").string());
 

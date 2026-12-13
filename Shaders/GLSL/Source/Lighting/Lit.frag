@@ -46,6 +46,9 @@ uniform sampler2D u_gAlbedoRough;
 uniform sampler2D u_gAmbientOcclusion;
 uniform sampler2D u_SSAO;
 
+uniform samplerCube u_IrradianceMap;
+uniform bool u_HasIrradianceMap;
+
 uniform DirectionalLight u_DirectionalLight; 
 uniform PointLight u_PointLights[MAX_POINT_LIGHTS];
 uniform SpotLight u_SpotLights[MAX_SPOT_LIGHTS];
@@ -70,11 +73,6 @@ const float CASCADE_BLEND_FRACTION = 0.10;
 const float SHADOW_CONSTANT_BIAS = 0.5;
 const float SHADOW_SLOPE_BIAS = 1.0;
 
-// Separable 5x5 weighted PCF, compressed into 9 bilinear comparison taps.
-// Requires GL_LINEAR min/mag filtering and a comparison-enabled sampler.
-// The 1D kernel [1, 3, 4, 3, 1] has a total weight of 12.
-// Interpolating it at the receiver's fractional texel coordinate gives six
-// effective texels, grouped into three pairs along each axis.
 float SampleShadowPCF5x5(int layer, vec2 uv, float referenceDepth,
                          vec2 resolution)
 {
@@ -216,6 +214,28 @@ vec3 FresnelSchlick(float cosTheta, vec3 F0)
     return F0 + (1.0 - F0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
 }
 
+vec3 FresnelSchlickRoughness(float cosTheta, vec3 F0, float roughness)
+{
+    return F0 + (max(vec3(1.0 - roughness), F0) - F0) * pow(1.0 - cosTheta, 5.0);
+}
+
+vec3 CalculateDiffuseIBL(vec3 normal, vec3 viewDir, vec3 albedo, float roughness, float metallic, float ao)
+{
+    vec3 N = normalize(normal);
+    vec3 V = normalize(viewDir);
+
+    vec3 F0 = mix(vec3(0.04), albedo, metallic);
+
+    float NdotV = max(dot(N, V), 0.0);
+
+    vec3 kS = FresnelSchlickRoughness(NdotV, F0, roughness);
+    vec3 kD = (vec3(1.0) - kS) * (1.0 - metallic);
+
+    vec3 irradiance = u_HasIrradianceMap ? texture(u_IrradianceMap, N).rgb : vec3(0.03);
+    vec3 diffuse = irradiance * albedo;
+    return kD * diffuse * ao;
+}
+
 vec3 CookTorranceDirectional(vec3 N, vec3 V, vec3 lightDir, vec3 radiance, vec3 albedo, float metallic, float roughness)
 {
     vec3 L = normalize(lightDir);
@@ -264,33 +284,34 @@ vec3 CookTorrancePointLight(vec3 N, vec3 V, vec3 lightPos, vec3 worldPos, vec3 a
 }
 
 vec3 CalculateDirectionalLight(DirectionalLight directionalLight, vec3 viewDir, vec3 normal, float shadow, vec3 albedo, float roughness, 
-    float metallic, float ssao)
+    float metallic)
 {
-    vec3 directionalLightDir = normalize(-directionalLight.direction);
+    vec3 L = normalize(-directionalLight.direction);
     vec3 N = normalize(normal);
-    vec3 radiance =  directionalLight.color * directionalLight.intensity;
 
-    vec3 Lo = CookTorranceDirectional(N, viewDir, directionalLightDir, radiance, albedo, metallic, roughness);
-    vec3 ambient = vec3(0.03) * albedo * ssao;
-    vec3 color = ambient + (1.0 - shadow) * Lo;
-    return color;
+    vec3 radiance = directionalLight.color * directionalLight.intensity;
+
+    vec3 Lo = CookTorranceDirectional(N, viewDir, L, radiance, albedo, metallic, roughness);
+
+    return (1.0 - shadow) * Lo;
 }
 
-vec3 CalculatePointLight(PointLight pointLight, vec3 fragPos, vec3 viewDir, vec3 albedo, float roughness, float ssao, vec3 normal, float metallic)
+vec3 CalculatePointLight(PointLight pointLight, vec3 fragPos, vec3 viewDir, vec3 albedo, float roughness, vec3 normal, float metallic)
 {
     vec3 N = normalize(normal);
     float dist = length(pointLight.position - fragPos);
-    float attenuation = 1.0 / (pointLight.constant + pointLight.linear * dist + pointLight.quadratic * (dist * dist));
-    vec3 radiance = pointLight.color.rgb * attenuation * pointLight.intensity;
-    vec3 Lo = CookTorrancePointLight(N, viewDir, pointLight.position, fragPos, albedo, metallic, roughness, radiance);
-    vec3 ambient = vec3(0.03) * albedo * ssao;
-    vec3 color = ambient + Lo;
 
-    return color;
+    if (dist < 0.0001)
+        return vec3(0.0);
+
+    float attenuation = 1.0 / max(pointLight.constant + pointLight.linear * dist + pointLight.quadratic * dist * dist, 0.0001);
+    vec3 radiance = pointLight.color.rgb * attenuation * pointLight.intensity;
+
+    return CookTorrancePointLight(N, viewDir, pointLight.position, fragPos, albedo, metallic, roughness, radiance);
 }
 
 vec3 CalculateSpotLight(SpotLight spotLight, vec3 normal, vec3 fragPos, vec3 viewDir, vec3 albedo, 
-    float roughness, float metallic, float ssao)
+    float roughness, float metallic)
 {
     vec3 toLight = spotLight.position - fragPos;
     float dist = length(toLight);
@@ -325,37 +346,37 @@ void main()
         discard;
     }
 
-    vec3 Normal = texture(u_gNormalMetallic, TexCoords).rgb * 2.0 - 1.0;
-    float Metallic = texture(u_gNormalMetallic, TexCoords).a;
-    vec3 Albedo = pow(texture(u_gAlbedoRough, TexCoords).rgb, vec3(2.2));
-    float Roughness = texture(u_gAlbedoRough, TexCoords).a;
-    float AmbientOcclusion = texture(u_SSAO, TexCoords).r;
-    float ao = texture(u_gAmbientOcclusion, TexCoords).r;
+    vec4 NormalMetallic = texture(u_gNormalMetallic, TexCoords);
+    vec4 AlbedoRoughness = texture(u_gAlbedoRough, TexCoords);
+    vec3 Normal = normalize(NormalMetallic.rgb * 2.0 - 1.0);
+    //float Metallic = NormalMetallic.a;
+    float Metallic = 0.0;
+    vec3 Albedo = pow(AlbedoRoughness.rgb, vec3(2.2));
+    float Roughness = AlbedoRoughness.a;
+
     vec3 viewDir = normalize(u_ViewPos - FragPos);
 
+    float MaterialAO = texture(u_gAmbientOcclusion, TexCoords).r;
+    float SSAO = u_PostProcessSettings.enableSSAO ? texture(u_SSAO, TexCoords).r : 1.0;
+    //float AO = MaterialAO * SSAO;
+    float AO = 0.3;
+
     float shadow = CalculateShadow(u_DirectionalLight.direction, Normal, FragPos);
+    vec3 directLighting = CalculateDirectionalLight(u_DirectionalLight, viewDir, Normal, shadow, Albedo, Roughness, Metallic);
 
-    vec3 result = CalculateDirectionalLight(u_DirectionalLight, viewDir, Normal, shadow, Albedo, 
-        Roughness, Metallic, u_PostProcessSettings.enableSSAO ? AmbientOcclusion : 1.0);
-
-    if (u_NumberOfPointLights > 0)
+    for (int i = 0; i < min(u_NumberOfPointLights, MAX_POINT_LIGHTS); i++)
     {
-        for (int i = 0; i < MAX_POINT_LIGHTS; i++)
-        {
-            if (i >= u_NumberOfPointLights) break;
-            result += CalculatePointLight(u_PointLights[i], FragPos, viewDir, Albedo, 
-                Roughness, AmbientOcclusion, Normal, Metallic);
-        }
+        directLighting += CalculatePointLight(u_PointLights[i], FragPos, viewDir, Albedo, Roughness, Normal, Metallic);
     }
 
-    if (u_NumberOfSpotLights > 0)
+    for (int i = 0; i < min(u_NumberOfSpotLights, MAX_SPOT_LIGHTS); ++i)
     {
-        for (int i = 0; i < MAX_SPOT_LIGHTS; ++i)
-        {
-            result += CalculateSpotLight(u_SpotLights[i], Normal, FragPos, viewDir, 
-                Albedo, Roughness, Metallic, AmbientOcclusion);
-        }
+        directLighting += CalculateSpotLight(u_SpotLights[i], Normal, FragPos, viewDir, Albedo, Roughness, Metallic);
     }
+
+    vec3 indirectDiffuse = CalculateDiffuseIBL(Normal, viewDir, Albedo, Roughness, Metallic, AO);
+    vec3 indirectSpecular = vec3(0.0);
+    vec3 result = directLighting + indirectDiffuse + indirectSpecular;
 
     result /= (result + vec3(1.0));
     result = pow(result.rgb, vec3(1.0 / max(u_PostProcessSettings.gamma, 0.0001)));

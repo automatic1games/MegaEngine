@@ -9,7 +9,7 @@
 
 Mega::Renderer3D::Renderer3DData	Mega::Renderer3D::s_Data;
 Mega::ViewMode						Mega::Renderer3D::s_ViewMode = Mega::ViewMode::Lit;
-Ref<Mega::Grid>					Mega::Renderer3D::s_Grid = nullptr;
+Ref<Mega::Grid>						Mega::Renderer3D::s_Grid = nullptr;
 Ref<Mega::UniformBuffer>			Mega::Renderer3D::s_ShadowUniformBuffer = nullptr;
 Scope<Mega::Quad>					Mega::Renderer3D::s_ScreenQuad = nullptr;
 
@@ -17,6 +17,7 @@ const Ref<Mega::Framebuffer>& Mega::Renderer3D::GetMainFramebuffer() { return s_
 const Ref<Mega::Material>& Mega::Renderer3D::GetDefaultMaterial() { return s_Data.DefaultMaterial; }
 const Ref<Mega::GBuffer>& Mega::Renderer3D::GetGBuffer() { return s_Data.gBuffer; }
 const Ref<Mega::ShadowMask>& Mega::Renderer3D::GetShadowMask() { return s_Data.ShadowMask; }
+const Scope<Mega::RendererAPI>& Mega::Renderer3D::GetRendererAPI() { return s_Data.RendererAPI; }
 
 Ref<Mega::Shader> Mega::Renderer3D::GetLitShader() { return s_Data.LitShader; }
 Ref<Mega::Shader> Mega::Renderer3D::GetGBufferShader() { return s_Data.GBufferShader; }
@@ -30,6 +31,9 @@ Ref<Mega::Shader> Mega::Renderer3D::GetAmbientOcclusionVisShader() { return s_Da
 Ref<Mega::Shader> Mega::Renderer3D::GetSSAOShader() { return s_Data.SSAOShader; }
 Ref<Mega::Shader> Mega::Renderer3D::GetSSAOBlurShader() { return s_Data.SSAOBlurShader; }
 Ref<Mega::Shader> Mega::Renderer3D::GetFXAAShader() { return s_Data.FXAAShader; }
+Ref<Mega::Shader> Mega::Renderer3D::GetEquirectCubemapShader() { return s_Data.EquirectCubemapShader; }
+Ref<Mega::Shader> Mega::Renderer3D::GetEnvironmentShader() { return s_Data.EnvironmentShader; }
+Ref<Mega::Shader> Mega::Renderer3D::IrradianceConvolutionShader() { return s_Data.IrradianceConvolutionShader; }
 Ref<Mega::Shader> Mega::Renderer3D::GetDepthShader() { return s_Data.DepthShader; }
 Ref<Mega::Shader> Mega::Renderer3D::GetShadowShader() { return s_Data.ShadowDepthShader; }
 Ref<Mega::Shader> Mega::Renderer3D::GetDebugCascadeLevelsShader() { return s_Data.DebugCascadeLevelsShader; }
@@ -38,9 +42,7 @@ Ref<Mega::Shader> Mega::Renderer3D::GetGridShader() { return s_Data.GridShader; 
 
 float Mega::Renderer3D::s_GridSize = 10.0f;
 void Mega::Renderer3D::SetGridSize(const float& gridSize) { s_GridSize = gridSize; }
-
 void Mega::Renderer3D::SetActiveViewMode(const ViewMode& viewMode) { s_ViewMode = viewMode; }
-
 void Mega::Renderer3D::SetPostProcessComponent(const PostProcessComponent& postProcess) { s_Data.PostProcessing = postProcess; }
 
 void Mega::Renderer3D::AddPointLight(Mega::Entity entity, const PointLightComponent& pointLight)
@@ -180,6 +182,18 @@ void Mega::Renderer3D::Init()
 	s_Data.FXAAShader = Shader::Create(Mega::EngineContent::Shaders("GLSL/Source/Common/Base.vert").string().c_str(),
 		Mega::EngineContent::Shaders("GLSL/Source/PostProcess/FXAA.frag").string().c_str(), nullptr);
 
+	ME_CORE_TRACE("Creating EquirectCubemapShader...");
+	s_Data.EquirectCubemapShader = Shader::Create(Mega::EngineContent::Shaders("GLSL/Source/Common/Cubemap.vert").string().c_str(),
+		Mega::EngineContent::Shaders("GLSL/Source/Environment/EquirectCubemap.frag").string().c_str(), nullptr);
+
+	ME_CORE_TRACE("Creating EnvironmentShader...");
+	s_Data.EnvironmentShader = Shader::Create(Mega::EngineContent::Shaders("GLSL/Source/Environment/EnvironmentMap.vert").string().c_str(),
+		Mega::EngineContent::Shaders("GLSL/Source/Environment/EnvironmentMap.frag").string().c_str(), nullptr);
+
+	ME_CORE_TRACE("Creating IrradianceConvolutionShader...");
+	s_Data.IrradianceConvolutionShader = Shader::Create(Mega::EngineContent::Shaders("GLSL/Source/Common/Cubemap.vert").string().c_str(),
+		Mega::EngineContent::Shaders("GLSL/Source/Lighting/IrradianceConvolution.frag").string().c_str(), nullptr);
+
 	ME_CORE_TRACE("Creating ShadowMapShader...");
 	s_Data.ShadowDepthShader = Shader::Create(Mega::EngineContent::Shaders("GLSL/Source/Shadows/ShadowMap.vert").string().c_str(),
 		Mega::EngineContent::Shaders("GLSL/Source/Shadows/ShadowMap.frag").string().c_str(),
@@ -307,13 +321,13 @@ void Mega::Renderer3D::EndScene()
 			return a.Material->GetShader()->GetID() < b.Material->GetShader()->GetID();
 		});
 
-	ShadowMapPass();
 	s_Data.MainFramebuffer->BindFramebuffer();
+	ShadowMapPass();
+	UpdateSky();
 	GeometryPass();
 	SSAOPass();
 	ShadowMaskPass();
-	SkyboxPass();
-	DrawGrid();
+	SkyPass();
 	Flush();
 	DebugShapesPass();
 	FXAAPass();
@@ -371,6 +385,11 @@ void Mega::Renderer3D::DrawSkybox(const Ref<Skybox>& skybox)
 {
 	ME_ASSERT(skybox, "Assertion Failed: Attempted to set a null skybox");
 	s_Data.ActiveSkybox = skybox;
+}
+
+void Mega::Renderer3D::SetSky(const Ref<Sky>& sky)
+{
+	s_Data.ActiveSky = sky;
 }
 
 void Mega::Renderer3D::SubmitDebugBox(const Mat4x4& worldBoxTransform)
@@ -539,6 +558,14 @@ Ref<Mega::Shader> Mega::Renderer3D::BindLitUniforms()
 	SetSpotLightUniforms(shader, numberOfSpotLights);
 
 	s_Data.SSAO->BindSSAOBlurTexture();
+
+	const bool hasIrradiance = s_Data.ActiveSky && s_Data.ActiveSky->GetIrradianceMap();
+	shader->SetInt("u_HasIrradianceMap", hasIrradiance ? 1 : 0);
+	if (hasIrradiance)
+	{
+		shader->SetInt("u_IrradianceMap", k_IrradianceTextureUnit);
+		s_Data.ActiveSky->GetIrradianceMap()->BindCubemapTexture(k_IrradianceTextureUnit);
+	}
 
 	return shader;
 }
@@ -756,6 +783,20 @@ void Mega::Renderer3D::SkyboxPass()
 	s_Data.RendererAPI->SetDepthFunc(Mega::APIEnum::API_GREATER);
 
 	s_Data.ActiveSkybox = nullptr;
+}
+
+void Mega::Renderer3D::SkyPass()
+{
+	if (!s_Data.ActiveSky)
+		return;
+
+	s_Data.ActiveSky->Render(s_Data.EnvironmentShader, Mat4x4(Mat3x3(s_Data.ViewMatrix)), s_Data.ProjectionMatrix);
+}
+
+void Mega::Renderer3D::UpdateSky()
+{
+	if (s_Data.ActiveSky && s_Data.ActiveSky->IsDirty())
+		s_Data.ActiveSky->Generate(s_Data.EquirectCubemapShader, s_Data.IrradianceConvolutionShader);
 }
 
 void Mega::Renderer3D::DebugShapesPass()

@@ -4,7 +4,7 @@
 
 namespace Mega::OpenGL {
 
-	class OpenGLVertexBuffer : public VertexBuffer
+	class MEGA_API OpenGLVertexBuffer : public VertexBuffer
 	{
 	public:
 		OpenGLVertexBuffer(uint size);

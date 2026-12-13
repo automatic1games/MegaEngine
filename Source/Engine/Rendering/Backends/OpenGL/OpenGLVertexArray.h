@@ -4,7 +4,7 @@
 
 namespace Mega::OpenGL {
 
-	class OpenGLVertexArray : public VertexArray
+	class MEGA_API OpenGLVertexArray : public VertexArray
 	{
 	public:
 		OpenGLVertexArray();

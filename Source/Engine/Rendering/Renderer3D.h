@@ -5,6 +5,7 @@
 #include "Rendering/Materials/Material.h"
 #include "Rendering/Geometry/Grid.h"
 #include "Rendering/Environment/Skybox.h"
+#include "Rendering/Environment/Sky.h"
 #include "Rendering/Targets/ShadowMap.h"
 #include "Rendering/Buffers/UniformBuffer.h"
 #include "Rendering/Targets/Framebuffer.h"
@@ -67,6 +68,7 @@ namespace Mega {
 		static void SubmitMesh(const Ref<Mesh>& mesh, const Ref<Material>& material, const TransformComponent& transform, const Ref<Animator> animator);
 		static void DrawGrid();
 		static void DrawSkybox(const Ref<Skybox>& skybox);
+		static void SetSky(const Ref<Sky>& sky);
 		static void SubmitDebugBox(const Mat4x4& worldBoxTransform);
 		static void SubmitDebugBox(const TransformComponent& transform);
 
@@ -106,6 +108,9 @@ namespace Mega {
 		static Ref<Shader> GetSSAOShader();
 		static Ref<Shader> GetSSAOBlurShader();
 		static Ref<Shader> GetFXAAShader();
+		static Ref<Shader> GetEquirectCubemapShader();
+		static Ref<Shader> GetEnvironmentShader();
+		static Ref<Shader> IrradianceConvolutionShader();
 		static Ref<Shader> GetDepthShader();
 		static Ref<Shader> GetShadowShader();
 		static Ref<Shader> GetDebugCascadeLevelsShader();
@@ -115,6 +120,7 @@ namespace Mega {
 		static const Ref<Material>& GetDefaultMaterial();
 		static const Ref<GBuffer>& GetGBuffer();
 		static const Ref<ShadowMask>& GetShadowMask();
+		static const Scope<RendererAPI>& GetRendererAPI();
 
 		// Events
 		static void OnViewportResize(uint width, uint height);
@@ -136,6 +142,8 @@ namespace Mega {
 		static void ShadowMaskPass();
 		static void ShadowMapPass();
 		static void SkyboxPass();
+		static void SkyPass();
+		static void UpdateSky();
 		static void DebugShapesPass();
 
 		static Ref<Shader> BindLitUniforms();
@@ -170,6 +178,9 @@ namespace Mega {
 			Ref<Shader> GridShader;
 			Ref<Shader> DebugShapeShader;
 			Ref<Shader> FXAAShader;
+			Ref<Shader> EquirectCubemapShader;
+			Ref<Shader> EnvironmentShader;
+			Ref<Shader> IrradianceConvolutionShader;
 			Ref<Material> DefaultMaterial;
 			Mat4x4 ViewProjectionMatrix;
 			Mat4x4 ViewMatrix;
@@ -192,6 +203,7 @@ namespace Mega {
 			Ref<SSAO> SSAO;
 			Ref<FXAA> FXAA;
 			Ref<Mesh> BoxMesh;
+			Ref<Sky> ActiveSky;
 		};
 
 		static Renderer3DData s_Data;
@@ -208,6 +220,7 @@ namespace Mega {
 		static constexpr uint32_t k_ShadowMapResolution = 4096;
 		static constexpr uint32_t k_DefaultFramebufferWidth = 800;
 		static constexpr uint32_t k_DefaultFramebufferHeight = 600;
+		static constexpr uint32_t k_IrradianceTextureUnit = 22;
 
 		static Scope<Quad> s_ScreenQuad;
 	};
