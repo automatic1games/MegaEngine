@@ -33,14 +33,14 @@ void Dev::Gizmos::Render(const Mat4x4& viewMatrix, const Mat4x4& projectionMatri
 
 		Mat4x4 transform = m_SelectedEntity.GetComponent<TransformComponent>().GetTransform();
 
-		if (Mega::Input::IsKeyClicked(Mega::FBK_KEY_W))
+		if (Mega::Input::IsKeyClicked(Mega::MK_KEY_W))
 			m_GizmoTransformType = GizmoTransformType::Translate;
-		if (Mega::Input::IsKeyClicked(Mega::FBK_KEY_E))
+		if (Mega::Input::IsKeyClicked(Mega::MK_KEY_E))
 			m_GizmoTransformType = GizmoTransformType::Rotate;
-		if (Mega::Input::IsKeyClicked(Mega::FBK_KEY_R))
+		if (Mega::Input::IsKeyClicked(Mega::MK_KEY_R))
 			m_GizmoTransformType = GizmoTransformType::Scale;
 
-		if (Mega::Input::IsKeyClicked(Mega::FBK_KEY_SPACE))
+		if (Mega::Input::IsKeyClicked(Mega::MK_KEY_SPACE))
 			m_GizmoTransformType = static_cast<GizmoTransformType>((static_cast<int>(m_GizmoTransformType) + 1) % 3);
 
 		ImGuizmo::OPERATION operation = ImGuizmo::OPERATION::TRANSLATE;

@@ -1,201 +1,281 @@
-                                 Apache License
-                           Version 2.0, January 2004
-                        http://www.apache.org/licenses/
+# Proprietary Source-Available Educational License
 
-   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+Version 1.0
 
-   1. Definitions.
+Copyright © 2026 Aleksander Multan
+ 
+All rights reserved.
 
-      "License" shall mean the terms and conditions for use, reproduction,
-      and distribution as defined by Sections 1 through 9 of this document.
+## 1. Definitions
 
-      "Licensor" shall mean the copyright owner or entity authorized by
-      the copyright owner that is granting the License.
+For the purposes of this License:
 
-      "Legal Entity" shall mean the union of the acting entity and all
-      other entities that control, are controlled by, or are under common
-      control with that entity. For the purposes of this definition,
-      "control" means (i) the power, direct or indirect, to cause the
-      direction or management of such entity, whether by contract or
-      otherwise, or (ii) ownership of fifty percent (50%) or more of the
-      outstanding shares, or (iii) beneficial ownership of such entity.
+**"Software"** refers to Mega Engine, including its proprietary source code, object code, binaries, libraries, modules, shaders, scripts, tools, documentation, examples, assets, configuration files, and other associated materials made available by the Licensor under this License.
 
-      "You" (or "Your") shall mean an individual or Legal Entity
-      exercising permissions granted by this License.
+**"Licensor"** refers to the copyright holder or other authorized owner of the intellectual property rights associated with the Software.
 
-      "Source" form shall mean the preferred form for making modifications,
-      including but not limited to software source code, documentation
-      source, and configuration files.
+**"Licensee"** refers to any individual or legal entity accessing, downloading, copying, compiling, executing, or otherwise using the Software under this License.
 
-      "Object" form shall mean any form resulting from mechanical
-      transformation or translation of a Source form, including but
-      not limited to compiled object code, generated documentation,
-      and conversions to other media types.
+**"Educational Use"** refers to private, non-commercial activities undertaken exclusively for learning, studying, understanding, experimenting with, or examining the technical implementation and functionality of the Software.
 
-      "Work" shall mean the work of authorship, whether in Source or
-      Object form, made available under the License, as indicated by a
-      copyright notice that is included in or attached to the work
-      (an example is provided in the Appendix below).
+**"Commercial Use"** refers to any use of the Software intended to obtain direct or indirect financial gain, commercial advantage, business benefit, or monetary compensation, regardless of whether such use generates actual revenue.
 
-      "Derivative Works" shall mean any work, whether in Source or Object
-      form, that is based on (or derived from) the Work and for which the
-      editorial revisions, annotations, elaborations, or other modifications
-      represent, as a whole, an original work of authorship. For the purposes
-      of this License, Derivative Works shall not include works that remain
-      separable from, or merely link (or bind by name) to the interfaces of,
-      the Work and Derivative Works thereof.
+**"Derivative Work"** refers to any copyright-protected work based upon the Software, including modifications, adaptations, translations, extensions, or other works incorporating protected portions of the Software.
 
-      "Contribution" shall mean any work of authorship, including
-      the original version of the Work and any modifications or additions
-      to that Work or Derivative Works thereof, that is intentionally
-      submitted to Licensor for inclusion in the Work by the copyright owner
-      or by an individual or Legal Entity authorized to submit on behalf of
-      the copyright owner. For the purposes of this definition, "submitted"
-      means any form of electronic, verbal, or written communication sent
-      to the Licensor or its representatives, including but not limited to
-      communication on electronic mailing lists, source code control systems,
-      and issue tracking systems that are managed by, or on behalf of, the
-      Licensor for the purpose of discussing and improving the Work, but
-      excluding communication that is conspicuously marked or otherwise
-      designated in writing by the copyright owner as "Not a Contribution."
+## 2. Ownership and Intellectual Property
 
-      "Contributor" shall mean Licensor and any individual or Legal Entity
-      on behalf of whom a Contribution has been received by Licensor and
-      subsequently incorporated within the Work.
+The Software is proprietary and remains the intellectual property of the Licensor and, where applicable, its respective third-party copyright holders.
 
-   2. Grant of Copyright License. Subject to the terms and conditions of
-      this License, each Contributor hereby grants to You a perpetual,
-      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
-      copyright license to reproduce, prepare Derivative Works of,
-      publicly display, publicly perform, sublicense, and distribute the
-      Work and such Derivative Works in Source or Object form.
+All rights, title, and interest in the proprietary portions of the Software, including applicable copyrights, patent rights, trademarks, and other intellectual property rights, are retained by their respective owners.
 
-   3. Grant of Patent License. Subject to the terms and conditions of
-      this License, each Contributor hereby grants to You a perpetual,
-      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
-      (except as stated in this section) patent license to make, have made,
-      use, offer to sell, sell, import, and otherwise transfer the Work,
-      where such license applies only to those patent claims licensable
-      by such Contributor that are necessarily infringed by their
-      Contribution(s) alone or by combination of their Contribution(s)
-      with the Work to which such Contribution(s) was submitted. If You
-      institute patent litigation against any entity (including a
-      cross-claim or counterclaim in a lawsuit) alleging that the Work
-      or a Contribution incorporated within the Work constitutes direct
-      or contributory patent infringement, then any patent licenses
-      granted to You under this License for that Work shall terminate
-      as of the date such litigation is filed.
+Public availability of the Software's source code does not constitute a dedication to the public domain, a transfer of ownership, or a grant of rights beyond those expressly stated in this License.
 
-   4. Redistribution. You may reproduce and distribute copies of the
-      Work or Derivative Works thereof in any medium, with or without
-      modifications, and in Source or Object form, provided that You
-      meet the following conditions:
+The Software is source-available proprietary software and is not open-source software or free software within the meaning of licenses granting unrestricted rights to use, modify, and redistribute software.
 
-      (a) You must give any other recipients of the Work or
-          Derivative Works a copy of this License; and
+All rights not expressly granted under this License are reserved.
 
-      (b) You must cause any modified files to carry prominent notices
-          stating that You changed the files; and
+## 3. Acceptance of License
 
-      (c) You must retain, in the Source form of any Derivative Works
-          that You distribute, all copyright, patent, trademark, and
-          attribution notices from the Source form of the Work,
-          excluding those notices that do not pertain to any part of
-          the Derivative Works; and
+By exercising any rights granted under this License, the Licensee accepts and agrees to comply with its applicable terms and conditions.
 
-      (d) If the Work includes a "NOTICE" text file as part of its
-          distribution, then any Derivative Works that You distribute must
-          include a readable copy of the attribution notices contained
-          within such NOTICE file, excluding those notices that do not
-          pertain to any part of the Derivative Works, in at least one
-          of the following places: within a NOTICE text file distributed
-          as part of the Derivative Works; within the Source form or
-          documentation, if provided along with the Derivative Works; or,
-          within a display generated by the Derivative Works, if and
-          wherever such third-party notices normally appear. The contents
-          of the NOTICE file are for informational purposes only and
-          do not modify the License. You may add Your own attribution
-          notices within Derivative Works that You distribute, alongside
-          or as an addendum to the NOTICE text from the Work, provided
-          that such additional attribution notices cannot be construed
-          as modifying the License.
+If the Licensee does not agree to these terms, the Licensee receives no permission under this License to use, reproduce, modify, or distribute the Software.
 
-      You may add Your own copyright statement to Your modifications and
-      may provide additional or different license terms and conditions
-      for use, reproduction, or distribution of Your modifications, or
-      for any such Derivative Works as a whole, provided Your use,
-      reproduction, and distribution of the Work otherwise complies with
-      the conditions stated in this License.
+Nothing in this section limits rights independently granted by applicable law.
 
-   5. Submission of Contributions. Unless You explicitly state otherwise,
-      any Contribution intentionally submitted for inclusion in the Work
-      by You to the Licensor shall be under the terms and conditions of
-      this License, without any additional terms or conditions.
-      Notwithstanding the above, nothing herein shall supersede or modify
-      the terms of any separate license agreement you may have executed
-      with Licensor regarding such Contributions.
+## 4. Limited License Grant
 
-   6. Trademarks. This License does not grant permission to use the trade
-      names, trademarks, service marks, or product names of the Licensor,
-      except as required for reasonable and customary use in describing the
-      origin of the Work and reproducing the content of the NOTICE file.
+Subject to continued compliance with this License, the Licensor grants the Licensee a limited, worldwide, royalty-free, non-exclusive, non-transferable, and non-sublicensable license to:
 
-   7. Disclaimer of Warranty. Unless required by applicable law or
-      agreed to in writing, Licensor provides the Work (and each
-      Contributor provides its Contributions) on an "AS IS" BASIS,
-      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
-      implied, including, without limitation, any warranties or conditions
-      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
-      PARTICULAR PURPOSE. You are solely responsible for determining the
-      appropriateness of using or redistributing the Work and assume any
-      risks associated with Your exercise of permissions under this License.
+a. Access, view, read, and inspect the publicly available source code and documentation of the Software.
 
-   8. Limitation of Liability. In no event and under no legal theory,
-      whether in tort (including negligence), contract, or otherwise,
-      unless required by applicable law (such as deliberate and grossly
-      negligent acts) or agreed to in writing, shall any Contributor be
-      liable to You for damages, including any direct, indirect, special,
-      incidental, or consequential damages of any character arising as a
-      result of this License or out of the use or inability to use the
-      Work (including but not limited to damages for loss of goodwill,
-      work stoppage, computer failure or malfunction, or any and all
-      other commercial damages or losses), even if such Contributor
-      has been advised of the possibility of such damages.
+b. Download and reproduce copies of the Software solely as reasonably necessary for permitted Educational Use.
 
-   9. Accepting Warranty or Additional Liability. While redistributing
-      the Work or Derivative Works thereof, You may choose to offer,
-      and charge a fee for, acceptance of support, warranty, indemnity,
-      or other liability obligations and/or rights consistent with this
-      License. However, in accepting such obligations, You may act only
-      on Your own behalf and on Your sole responsibility, not on behalf
-      of any other Contributor, and only if You agree to indemnify,
-      defend, and hold each Contributor harmless for any liability
-      incurred by, or claims asserted against, such Contributor by reason
-      of your accepting any such warranty or additional liability.
+c. Compile, build, install, and execute the Software in a private, non-commercial environment solely for Educational Use.
 
-   END OF TERMS AND CONDITIONS
+d. Study the Software's architecture, algorithms, design patterns, implementation techniques, and functionality for personal educational purposes.
 
-   APPENDIX: How to apply the Apache License to your work.
+e. Create and execute temporary, private test scenes, configurations, and sample projects exclusively for studying and examining the functionality of the Software.
 
-      To apply the Apache License to your work, attach the following
-      boilerplate notice, with the fields enclosed by brackets "[]"
-      replaced with your own identifying information. (Don't include
-      the brackets!)  The text should be enclosed in the appropriate
-      comment syntax for the file format. We also recommend that a
-      file or class name and description of purpose be included on the
-      same "printed page" as the copyright notice for easier
-      identification within third-party archives.
+f. Create private educational notes concerning the Software, provided that such notes are not used to unlawfully reproduce or distribute protected portions of the Software.
 
-   Copyright [yyyy] [name of copyright owner]
+The rights granted under this section do not authorize any commercial exploitation, public distribution, production use, or other activity outside the expressly permitted Educational Use.
 
-   Licensed under the Apache License, Version 2.0 (the "License");
-   you may not use this file except in compliance with the License.
-   You may obtain a copy of the License at
+## 5. Restrictions on Use
 
-       http://www.apache.org/licenses/LICENSE-2.0
+Except as expressly permitted by this License, required by applicable law, or separately authorized in writing by the Licensor, the Licensee shall not:
 
-   Unless required by applicable law or agreed to in writing, software
-   distributed under the License is distributed on an "AS IS" BASIS,
-   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-   See the License for the specific language governing permissions and
-   limitations under the License.
+### 5.1. Commercial Use
+
+Use the Software, in whole or in part, for any commercial, professional, industrial, business, or revenue-generating purpose.
+
+Prohibited Commercial Use includes, but is not limited to:
+
+- Developing commercial games, applications, tools, or services using the Software.
+- Using the Software in commercial production environments.
+- Selling products or services incorporating or dependent upon the Software.
+- Using the Software for paid development, consulting, or contractual work.
+- Monetizing access to the Software or products incorporating the Software.
+- Using the Software for internal commercial development or business operations.
+- Obtaining direct or indirect commercial advantage through unauthorized use of the Software.
+
+The absence of revenue or profit does not, by itself, establish that a particular use is non-commercial.
+
+### 5.2. Modification and Derivative Works
+
+Modify, adapt, translate, alter, extend, or create Derivative Works of the Software, whether for private or public purposes.
+
+This restriction does not prohibit ordinary configuration changes, use of documented interfaces, or creation of temporary private test projects expressly permitted under Section 4, provided that such activities do not modify the proprietary implementation of the Software.
+
+### 5.3. Redistribution
+
+Distribute, redistribute, publish, republish, mirror, upload, transmit, disclose, or otherwise make copies of the Software available to third parties, whether in source code, object code, binary, modified, or unmodified form.
+
+This restriction applies regardless of whether such distribution is performed commercially or without charge, subject to Section 8.
+
+### 5.4. Integration and Code Reuse
+
+Copy, extract, incorporate, port, or reuse any copyright-protected portion of the Software in another game engine, application, framework, library, tool, service, or software project.
+
+The permission to study the Software does not constitute permission to reproduce its protected implementation in another work.
+
+Nothing in this provision restricts the lawful application of independently acquired knowledge, general programming concepts, unprotected ideas, or independently developed implementations.
+
+### 5.5. Product Development and Deployment
+
+Use the Software to develop, publish, release, distribute, deploy, or maintain any game, application, service, or other software product beyond the private educational activities expressly permitted under Section 4.
+
+This restriction applies to both commercial and non-commercial products.
+
+### 5.6. Transfer and Sublicensing
+
+Sell, license, sublicense, lease, rent, assign, transfer, or otherwise grant third parties rights in the Software.
+
+### 5.7. Copyright and Attribution
+
+Remove, alter, obscure, falsify, or otherwise interfere with any copyright notices, proprietary notices, licensing information, attribution statements, or ownership identifiers contained within the Software.
+
+The Licensee shall not falsely represent themselves or any third party as the author, owner, or authorized distributor of the Software.
+
+### 5.8. Circumvention
+
+Circumvent or attempt to circumvent technological protection measures, licensing mechanisms, access controls, or other restrictions implemented by the Licensor, except where expressly permitted by applicable law.
+
+## 6. Commercial Licensing and Additional Permissions
+
+Any Commercial Use or other activity outside the scope of this License requires prior written authorization from the Licensor.
+
+The Licensor reserves the exclusive right to grant additional permissions, offer alternative licensing terms, enter into commercial licensing agreements, and establish separate conditions for authorized use.
+
+No additional rights shall arise through implication, silence, public availability, or failure by the Licensor to enforce any provision of this License.
+
+Additional permissions shall apply only to the persons, entities, activities, and circumstances expressly covered by the written authorization.
+
+Licensing and permission inquiries shall be directed to:
+
+automatic.games22@gmail.com
+
+## 7. Third-Party Software and Assets
+
+The Software may include, reference, or depend upon third-party libraries, frameworks, tools, assets, or other materials governed by separate licensing terms.
+
+Such third-party components remain subject to their respective licenses and copyright notices.
+
+Nothing in this License shall be interpreted as restricting rights independently granted under an applicable third-party license or granting rights in third-party materials that the Licensor is not authorized to grant.
+
+In the event of a conflict between this License and an applicable third-party license, the third-party license shall govern the relevant third-party component.
+
+The Licensee is responsible for complying with applicable third-party licensing requirements.
+
+## 8. Source Code Hosting Platforms
+
+Where the Software is made available through a public source code hosting platform, certain limited rights may arise under the applicable terms of service of that platform.
+
+Activities expressly authorized by such terms, including platform-native viewing and forking where applicable, shall not constitute a violation of this License to the extent that those rights have been validly granted.
+
+Such platform-specific permissions do not independently authorize Commercial Use, external redistribution, modification, or other uses beyond the scope of the applicable platform permissions.
+
+Except for such permissions and mandatory legal rights, publication of the Software on a publicly accessible platform shall not expand the rights granted under this License.
+
+## 9. Trademarks and Branding
+
+This License does not grant permission to use the Licensor's names, trademarks, logos, product names, branding, or other commercial identifiers, except as reasonably necessary to accurately identify or reference the Software.
+
+The Licensee shall not imply sponsorship, endorsement, affiliation, partnership, certification, or authorization by the Licensor without prior written consent.
+
+## 10. Patent Rights
+
+No express or implied patent license is granted under this License beyond any rights necessarily required to exercise the permissions expressly granted herein or otherwise provided by applicable law.
+
+All other applicable patent rights are reserved by their respective owners.
+
+## 11. Maintenance, Support, and Updates
+
+The Licensor is under no obligation to provide maintenance, technical support, documentation, updates, upgrades, bug fixes, security patches, or continued access to the Software.
+
+The Licensor reserves the right to modify, discontinue, restrict access to, or cease development and distribution of the Software at any time.
+
+The availability of any particular version of the Software does not create an obligation to make future versions publicly available or distribute them under identical licensing terms.
+
+## 12. Disclaimer of Warranty
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTY OF ANY KIND, WHETHER EXPRESS, IMPLIED, OR STATUTORY.
+
+THE LICENSOR DISCLAIMS ALL WARRANTIES, INCLUDING, BUT NOT LIMITED TO, WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, ACCURACY, RELIABILITY, SECURITY, AVAILABILITY, AND NON-INFRINGEMENT.
+
+THE LICENSOR DOES NOT WARRANT THAT THE SOFTWARE WILL OPERATE WITHOUT INTERRUPTION, ERRORS, DEFECTS, OR SECURITY VULNERABILITIES, OR THAT THE SOFTWARE WILL MEET ANY PARTICULAR REQUIREMENTS.
+
+THE LICENSEE ASSUMES ALL RISKS ASSOCIATED WITH ACCESSING, COMPILING, EXECUTING, AND OTHERWISE USING THE SOFTWARE, TO THE EXTENT PERMITTED BY APPLICABLE LAW.
+
+## 13. Limitation of Liability
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL THE LICENSOR BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY, OR PUNITIVE DAMAGES ARISING OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THIS LICENSE.
+
+THIS INCLUDES, WITHOUT LIMITATION, LOSS OF DATA, LOSS OF PROFITS, BUSINESS INTERRUPTION, SYSTEM FAILURE, EQUIPMENT DAMAGE, OR OTHER LOSSES ARISING FROM THE USE OF OR INABILITY TO USE THE SOFTWARE.
+
+THIS LIMITATION APPLIES REGARDLESS OF THE LEGAL THEORY UNDER WHICH LIABILITY IS ASSERTED, WHETHER IN CONTRACT, TORT, NEGLIGENCE, OR OTHERWISE, EVEN IF THE LICENSOR HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+
+NOTHING IN THIS LICENSE EXCLUDES OR LIMITS LIABILITY WHERE SUCH EXCLUSION OR LIMITATION IS PROHIBITED BY APPLICABLE LAW.
+
+## 14. Termination
+
+The rights granted under this License shall automatically terminate upon the Licensee's material violation of its terms, to the extent permitted by applicable law.
+
+Upon termination, the Licensee shall:
+
+a. Immediately cease all activities requiring authorization under this License.
+
+b. Delete or destroy copies of the Software under the Licensee's possession or control, except where retention is required or independently permitted by applicable law.
+
+c. Cease any unauthorized distribution, publication, or exploitation of the Software.
+
+Termination shall not prevent the Licensor from pursuing any remedies available under applicable law.
+
+Provisions concerning ownership, intellectual property, restrictions, disclaimers, limitation of liability, and other provisions intended by their nature to survive termination shall remain effective to the extent applicable.
+
+Reinstatement of terminated permissions requires express written authorization from the Licensor, except where otherwise required by applicable law.
+
+## 15. Enforcement
+
+The Licensor reserves the right to enforce its intellectual property rights and the applicable terms of this License through any lawful means.
+
+Failure or delay by the Licensor to enforce any provision of this License shall not constitute a waiver of that provision or any other rights.
+
+Any waiver must be expressly granted in writing by the Licensor.
+
+## 16. License Versioning
+
+The Licensor reserves the right to publish revised versions of this License and to distribute future versions of the Software under different licensing terms.
+
+Unless expressly stated otherwise, each version of the Software shall remain governed by the license under which that version was lawfully obtained.
+
+Publication of a revised license shall not automatically modify permissions previously granted for earlier versions of the Software.
+
+The Licensee may not independently modify this License and apply the modified terms to the Software without written authorization from the Licensor.
+
+## 17. Mandatory Legal Rights
+
+Nothing in this License shall exclude, restrict, or override any rights, exceptions, limitations, or protections that cannot lawfully be excluded or restricted under applicable law.
+
+This includes mandatory statutory rights relating to computer programs, lawful observation and study, backup copies, interoperability, and other legally protected activities, where applicable.
+
+## 18. Severability
+
+If any provision of this License is determined to be invalid, unlawful, or unenforceable by a competent authority, that provision shall be ineffective only to the extent of such invalidity, unlawfulness, or unenforceability.
+
+The remaining provisions shall continue in full force and effect to the extent permitted by applicable law.
+
+## 19. International Applicability and Enforcement
+
+This License applies worldwide, without geographical or territorial limitation.
+
+The Software is protected by applicable national and international copyright and intellectual property laws, including, where applicable, the Berne Convention for the Protection of Literary and Artistic Works, the WIPO Copyright Treaty (WCT), and the Agreement on Trade-Related Aspects of Intellectual Property Rights (TRIPS).
+
+The permissions, conditions, and restrictions established by this License apply regardless of the Licensee's nationality, residence, geographical location, or place of use of the Software, subject to applicable mandatory law.
+
+The Licensor reserves the right to enforce its intellectual property rights and seek any remedies available under applicable law before any court or other authority of competent jurisdiction.
+
+The applicable law and jurisdiction shall be determined in accordance with applicable conflict-of-laws rules, jurisdictional requirements, and mandatory legal provisions.
+
+Nothing in this License shall be interpreted as limiting the Licensor's rights or remedies to any particular country, territory, or jurisdiction.
+
+## 20. Entire License
+
+This License constitutes the complete statement of the permissions and conditions under which the Software is made available to the Licensee, except where separate written agreements or applicable third-party licenses provide otherwise.
+
+No representations, statements, or communications shall modify the terms of this License unless expressly authorized in writing by the Licensor.
+
+## 21. Reservation of Rights
+
+All rights not expressly granted by this License or independently provided by applicable law are reserved by the Licensor and the respective intellectual property rights holders.
+
+Public access to the Software does not constitute permission for unrestricted use, modification, reproduction, redistribution, or commercial exploitation.
+
+The Software is and shall remain proprietary.
+
+---
+
+END OF LICENSE
+
+Copyright © 2026 Aleksander Multan
+
+All rights reserved.

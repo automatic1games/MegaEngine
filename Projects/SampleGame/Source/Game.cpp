@@ -118,7 +118,7 @@ public:
 
 	void OnUpdate(float deltaTime) override
 	{
-		if (Input::IsKeyClicked(FBK_KEY_F1))
+		if (Input::IsKeyClicked(MK_KEY_F1))
 		{
 			if (!showDevTools)
 			{
@@ -134,7 +134,7 @@ public:
 			}
 		}
 
-		if (!window.IsFocused() || Input::IsKeyDown(FBK_KEY_ESCAPE))
+		if (!window.IsFocused() || Input::IsKeyDown(MK_KEY_ESCAPE))
 		{
 			if (window.IsCursorLocked())
 			{
@@ -143,7 +143,7 @@ public:
 				debugCameraController.SetEnabled(false);
 			}
 		}
-		else if (Input::IsMouseButtonClicked(FBK_MOUSE_BUTTON_LEFT) && !showDevTools)
+		else if (Input::IsMouseButtonClicked(MK_MOUSE_BUTTON_LEFT) && !showDevTools)
 		{
 			if (!window.IsCursorLocked())
 			{
@@ -156,29 +156,34 @@ public:
 		debugCameraController.SetEnabled(window.IsFocused() && window.IsCursorLocked());
 		debugCameraController.OnUpdate(*fpsCamera, deltaTime);
 
-		if (Input::IsKeyDown(FBK_KEY_ARROW_RIGHT))
+		if (Input::IsKeyDown(MK_KEY_ARROW_RIGHT))
 		{
 			characterEntity.GetComponent<TransformComponent>().Position.x += 4.0f * deltaTime;
 		}
-		if (Input::IsKeyDown(FBK_KEY_ARROW_LEFT))
+		if (Input::IsKeyDown(MK_KEY_ARROW_LEFT))
 		{
 			characterEntity.GetComponent<TransformComponent>().Position.x -= 4.0f * deltaTime;
 		}
-		if (Input::IsKeyDown(FBK_KEY_ARROW_UP))
+		if (Input::IsKeyDown(MK_KEY_ARROW_UP))
 		{
 			characterEntity.GetComponent<TransformComponent>().Position.z += 4.0f * deltaTime;
 		}
-		if (Input::IsKeyDown(FBK_KEY_ARROW_DOWN))
+		if (Input::IsKeyDown(MK_KEY_ARROW_DOWN))
 		{
 			characterEntity.GetComponent<TransformComponent>().Position.z -= 4.0f * deltaTime;
 		}
-		if (Input::IsKeyDown(FBK_KEY_SPACE))
+		if (Input::IsKeyDown(MK_KEY_SPACE))
 		{
 			characterEntity.GetComponent<TransformComponent>().Position.y += 4.0f * deltaTime;
 		}
-		if (Input::IsKeyDown(FBK_KEY_LCTRL))
+		if (Input::IsKeyDown(MK_KEY_LCTRL))
 		{
 			characterEntity.GetComponent<TransformComponent>().Position.y -= 4.0f * deltaTime;
+		}
+
+		if (Input::IsKeyClicked(MK_KEY_E))
+		{
+			
 		}
 	}
 
