@@ -1,7 +1,5 @@
 # Mega Engine
 
-**Internal Engineering Repository**
-
 Mega Engine is a proprietary C++20 3D game engine with a standalone editor, an entity-component architecture, a physically based deferred renderer, and a graphics API abstraction layer.
 
 ## Development environment
